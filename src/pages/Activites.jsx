@@ -202,6 +202,7 @@ export default function Activites() {
                 <th style={styles.th}>Durée</th>
                 <th style={styles.th}>Âge min.</th>
                 <th style={styles.th}>Effectif</th>
+                <th style={styles.th}>Prix min.</th>
                 <th style={styles.th}>Actions</th>
               </tr>
             </thead>
@@ -214,6 +215,9 @@ export default function Activites() {
                   <td style={styles.td}>{Math.floor(a.duree_min / 60)}h{a.duree_min % 60 > 0 ? String(a.duree_min % 60).padStart(2, '0') : ''}</td>
                   <td style={styles.td}>{a.age_min} ans</td>
                   <td style={styles.td}>{a.effectif_min} - {a.effectif_max}</td>
+                  <td style={styles.td}>
+  {a.prix_minimal ? `${Number(a.prix_minimal).toLocaleString('fr-FR')} Ar` : 'Néant'}  {/*  NOUVELLE CELLULE */}
+</td>
                   <td style={styles.td}>
                     {estAdmin ? (
                       <div style={{ display: 'flex', gap: '8px' }}>
@@ -356,7 +360,8 @@ function ModalActivite({ activite, lieux, onSave, onClose }) {
     effectif_max: activite?.effectif_max || 12,
     dependance_meteo: activite?.dependance_meteo || 0,
     inclus: activite?.inclus || '',
-    non_inclus: activite?.non_inclus || ''
+    non_inclus: activite?.non_inclus || '',
+    prix_minimal: activite?.prix_minimal || '' 
   });
 
   const handleChange = (e) => {
@@ -367,10 +372,14 @@ function ModalActivite({ activite, lieux, onSave, onClose }) {
     }));
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    onSave(form);
+const handleSubmit = (e) => {
+  e.preventDefault();
+  const payload = {
+    ...form,
+    prix_minimal: form.prix_minimal ? parseInt(form.prix_minimal) : null  // Conversion
   };
+  onSave(payload);
+};
 
   return (
     <div style={styles.modalOverlay}>
@@ -415,6 +424,19 @@ function ModalActivite({ activite, lieux, onSave, onClose }) {
               <label style={styles.label}>Effectif max</label>
               <input type="number" name="effectif_max" value={form.effectif_max} onChange={handleChange} style={styles.input} />
             </div>
+
+            {/*  NOUVEAU CHAMP PRIX MINIMAL */}
+<div style={styles.field}>
+  <label style={styles.label}>Prix minimal (Ar) - Optionnel</label>
+  <input 
+    type="number" 
+    name="prix_minimal" 
+    value={form.prix_minimal} 
+    onChange={handleChange} 
+    placeholder="Ex: 500000 (laisser vide si aucun)"
+    style={styles.input} 
+  />
+</div>
             <div style={styles.field}>
               <label style={styles.label}>
                 <input type="checkbox" name="dependance_meteo" checked={form.dependance_meteo === 1} onChange={handleChange} />
