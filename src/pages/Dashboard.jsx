@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { demandesService } from '../services/demandes';
 import { alertesService } from '../services/alertes';
+import api from './api';
 
 const ALERTES_VIDES = {
   total: 0, tarifs_anciens: [], circuits_a_reviser: [], demandes_en_retard: [], lignes_a_confirmer: []
