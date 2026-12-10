@@ -50,8 +50,25 @@ export default function Demandes() {
       let matchDate = true;
       if (filtreDate) {
         // On compare la date de création (YYYY-MM-DD) avec la date choisie
-        const dateCreation = new Date(d.date_creation).toISOString().split('T')[0];
-        matchDate = dateCreation === filtreDate;
+if (filtreDate) {
+  if (!d.date_creation) {
+    matchDate = false;
+  } else {
+    const date = new Date(d.date_creation);
+
+    if (Number.isNaN(date.getTime())) {
+      matchDate = false;
+    } else {
+      const dateCreation = [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, '0'),
+        String(date.getDate()).padStart(2, '0'),
+      ].join('-');
+
+      matchDate = dateCreation === filtreDate;
+    }
+  }
+}
       }
 
       return matchStatut && matchRecherche && matchDate;
