@@ -54,22 +54,46 @@ export default function DemandeDetail() {
     chargerDemande();
   }, [id]);
 
-  const chargerDemande = async () => {
-    try {
-      setLoading(true);
-      const data = await demandesService.getById(id);
-      setDemande(data);
+const chargerDemande = async () => {
+  try {
+    setLoading(true);
+    setErreur('');
 
-      // Charger les propositions
-      const props = await propositionsService.getByDemande(id);
-      setPropositions(props);
-    } catch (error) {
-      console.error('Erreur chargement demande :', error);
-      setErreur('Impossible de charger la demande');
-    } finally {
-      setLoading(false);
+    const data = await demandesService.getById(id);
+
+    if (!data) {
+      setDemande(null);
+      setPropositions([]);
+      return;
     }
-  };
+
+    setDemande(data);
+
+    try {
+      const props = await propositionsService.getByDemande(id);
+      setPropositions(Array.isArray(props) ? props : []);
+    } catch (errorPropositions) {
+      console.error(
+        'Erreur chargement propositions :',
+        errorPropositions.response?.data || errorPropositions.message
+      );
+
+      setPropositions([]);
+    }
+  } catch (error) {
+    console.error(
+      'Erreur chargement demande :',
+      error.response?.data || error.message
+    );
+
+    setErreur(
+      error.response?.data?.error ||
+      'Impossible de charger la demande.'
+    );
+  } finally {
+    setLoading(false);
+  }
+};
 
   const changerStatut = async (nouveauStatut, motif = null) => {
     if (nouveauStatut === 'annulee' && !motif) {
