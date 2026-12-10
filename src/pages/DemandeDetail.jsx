@@ -25,6 +25,7 @@ import {
   ClipboardCheck
 } from 'lucide-react';
 import { demandesService } from '../services/demandes';
+
 import { propositionsService } from '../services/propositions';
 
 /* ------------------------------------------------------------------ */
@@ -54,44 +55,17 @@ export default function DemandeDetail() {
     chargerDemande();
   }, [id]);
 
-const chargerDemande = async () => {
+import { demandesService } from '../services/demandes';
+
+const chargerDemandes = async () => {
   try {
-    setLoading(true);
-    setErreur('');
-
-    const data = await demandesService.getById(id);
-
-    if (!data) {
-      setDemande(null);
-      setPropositions([]);
-      return;
-    }
-
-    setDemande(data);
-
-    try {
-      const props = await propositionsService.getByDemande(id);
-      setPropositions(Array.isArray(props) ? props : []);
-    } catch (errorPropositions) {
-      console.error(
-        'Erreur chargement propositions :',
-        errorPropositions.response?.data || errorPropositions.message
-      );
-
-      setPropositions([]);
-    }
+    const data = await demandesService.getMesDemandes();
+    setDemandes(data.demandes || data);
   } catch (error) {
     console.error(
-      'Erreur chargement demande :',
+      'Erreur chargement demandes :',
       error.response?.data || error.message
     );
-
-    setErreur(
-      error.response?.data?.error ||
-      'Impossible de charger la demande.'
-    );
-  } finally {
-    setLoading(false);
   }
 };
 
