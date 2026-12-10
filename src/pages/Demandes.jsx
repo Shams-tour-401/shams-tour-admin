@@ -18,18 +18,19 @@ export default function Demandes() {
     chargerDemandes();
   }, []);
 
-  const chargerDemandes = async () => {
-    try {
-      setLoading(true);
-      const data = await demandesService.getAll();
-      setDemandes(data);
-    } catch (error) {
-      console.error('Erreur chargement demandes :', error);
-      setErreur('Impossible de charger les demandes');
-    } finally {
-      setLoading(false);
-    }
-  };
+import { demandesService } from '../services/demandes';
+
+const chargerDemandes = async () => {
+  try {
+    const data = await demandesService.getMesDemandes();
+    setDemandes(data.demandes || data);
+  } catch (error) {
+    console.error(
+      'Erreur chargement demandes :',
+      error.response?.data || error.message
+    );
+  }
+};
 
   //  FILTRAGE INSTANTANÉ AVEC useMemo
   const demandesFiltrees = useMemo(() => {
