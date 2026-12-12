@@ -73,24 +73,7 @@ export default function Destinations() {
       );
     }
   };
-  const sauvegarder = async (form) => {
-  } catch (error) {
-  console.error('ERREUR DESTINATION :', {
-    message: error.message,
-    status: error.response?.status,
-    data: error.response?.data,
-    url: error.config?.url,
-    method: error.config?.method
-  });
-
-  alert(
-    'Erreur : ' +
-    (error.response?.data?.error ||
-     error.response?.data?.message ||
-     error.message)
-  );
-}
-};
+ 
   
   if (loading) return <div style={styles.loading}>Chargement...</div>;
 
