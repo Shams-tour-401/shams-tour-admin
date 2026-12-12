@@ -18,19 +18,22 @@ export default function Demandes() {
     chargerDemandes();
   }, []);
 
-
-
-const chargerDemandes = async () => {
-  try {
-    const data = await demandesService.getMesDemandes();
-    setDemandes(data.demandes || data);
-  } catch (error) {
-    console.error(
-      'Erreur chargement demandes :',
-      error.response?.data || error.message
-    );
-  }
-};
+  const chargerDemandes = async () => {
+    try {
+      setLoading(true);
+      setErreur('');
+      const data = await demandesService.getAll(); // ✅ On utilise getAll() pour l'admin
+      setDemandes(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error(
+        'Erreur chargement demandes :',
+        error.response?.data || error.message
+      );
+      setErreur('Impossible de charger les demandes.');
+    } finally {
+      setLoading(false); // ✅ IMPORTANT : on arrête le chargement
+    }
+  };
 
   //  FILTRAGE INSTANTANÉ AVEC useMemo
   const demandesFiltrees = useMemo(() => {
@@ -50,26 +53,21 @@ const chargerDemandes = async () => {
       // 3. Filtre par date de création ("Reçue le")
       let matchDate = true;
       if (filtreDate) {
-        // On compare la date de création (YYYY-MM-DD) avec la date choisie
-if (filtreDate) {
-  if (!d.date_creation) {
-    matchDate = false;
-  } else {
-    const date = new Date(d.date_creation);
-
-    if (Number.isNaN(date.getTime())) {
-      matchDate = false;
-    } else {
-      const dateCreation = [
-        date.getFullYear(),
-        String(date.getMonth() + 1).padStart(2, '0'),
-        String(date.getDate()).padStart(2, '0'),
-      ].join('-');
-
-      matchDate = dateCreation === filtreDate;
-    }
-  }
-}
+        if (!d.date_creation) {
+          matchDate = false;
+        } else {
+          const date = new Date(d.date_creation);
+          if (Number.isNaN(date.getTime())) {
+            matchDate = false;
+          } else {
+            const dateCreation = [
+              date.getFullYear(),
+              String(date.getMonth() + 1).padStart(2, '0'),
+              String(date.getDate()).padStart(2, '0'),
+            ].join('-');
+            matchDate = dateCreation === filtreDate;
+          }
+        }
       }
 
       return matchStatut && matchRecherche && matchDate;
@@ -117,7 +115,7 @@ if (filtreDate) {
             <option value="annulee">Annulée</option>
           </select>
 
-          {/*  CHAMP DATE */}
+          {/* CHAMP DATE */}
           <input
             type="date"
             value={filtreDate}
@@ -126,24 +124,18 @@ if (filtreDate) {
             title="Filtrer par date de réception"
           />
 
-{(recherche || filtreStatut || filtreDate) && (
-  <button 
-    onClick={reinitialiserFiltres} 
-    style={styles.btnResetIcone}
-    title="Réinitialiser les filtres"
-  >
-    <svg 
-      xmlns="http://www.w3.org/2000/svg" 
-      width="16" height="16" 
-      fill="currentColor" 
-      viewBox="0 0 16 16"
-    >
-      <path d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41m-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9"/>
-      <path fillRule="evenodd" d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5 5 0 0 0 8 3M3.1 9a5.002 5.002 0 0 0 8.757 2.182.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9z"/>
-    </svg>
-  </button>
-)}
-          
+          {(recherche || filtreStatut || filtreDate) && (
+            <button 
+              onClick={reinitialiserFiltres} 
+              style={styles.btnResetIcone}
+              title="Réinitialiser les filtres"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41m-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9"/>
+                <path fillRule="evenodd" d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5 5 0 0 0 8 3M3.1 9a5.002 5.002 0 0 0 8.757 2.182.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9z"/>
+              </svg>
+            </button>
+          )}
         </div>
 
         <div style={styles.compteur}>
@@ -172,7 +164,6 @@ if (filtreDate) {
                 <th style={styles.th}>Statut</th>
                 <th style={styles.th}>Reçue le</th>
                 <th style={styles.th}>Actions</th>
-                <th style={styles.th}></th>
               </tr>
             </thead>
             <tbody>
@@ -214,7 +205,7 @@ if (filtreDate) {
                       })}
                     </small>
                   </td>
-                                    <td style={styles.td}>
+                  <td style={styles.td}>
                     <Link 
                       to={`/demandes/${d.id}`} 
                       style={{
@@ -259,6 +250,7 @@ function StatutBadge({ statut }) {
     </span>
   );
 }
+
 const styles = {
   loading: { padding: '40px', textAlign: 'center', color: 'var(--text-muted)' },
   erreur: {
@@ -279,7 +271,6 @@ const styles = {
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: '12px',
-
   },
   filtresGroupe: {
     display: 'flex',
@@ -309,7 +300,6 @@ const styles = {
     color: 'var(--text-primary)',
     cursor: 'pointer'
   },
-  
   dateInput: {
     padding: '8px 12px',
     border: '1px solid #00FF00',
@@ -328,12 +318,12 @@ const styles = {
     height: '36px',
     padding: 0,
     backgroundColor: 'transparent',
-    color: '#C0392B',                    // Couleur rouge
-    border: '2px solid #C0392B',         // Bordure rouge de 2px (effet "gras")
+    color: '#C0392B',
+    border: '2px solid #C0392B',
     borderRadius: '8px',
     cursor: 'pointer',
     transition: 'all 0.2s ease-in-out',
-    fontWeight: 'bold',                  // "Gras" (bien que sans texte, ça force le rendu du SVG si besoin)
+    fontWeight: 'bold',
   },
   compteur: {
     fontSize: '13px',
