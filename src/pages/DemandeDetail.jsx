@@ -55,19 +55,18 @@ export default function DemandeDetail() {
     chargerDemande();
   }, [id]);
 
-import { demandesService } from '../services/demandes';
-
-const chargerDemandes = async () => {
-  try {
-    const data = await demandesService.getMesDemandes();
-    setDemandes(data.demandes || data);
-  } catch (error) {
-    console.error(
-      'Erreur chargement demandes :',
-      error.response?.data || error.message
-    );
-  }
-};
+  const chargerDemande = async () => {
+    try {
+      setLoading(true);
+      const data = await demandesService.getById(id);
+      setDemande(data);
+      setPropositions(data.propositions || []);
+    } catch (error) {
+      setErreur(error.response?.data?.error || 'Erreur de chargement');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const changerStatut = async (nouveauStatut, motif = null) => {
     if (nouveauStatut === 'annulee' && !motif) {
