@@ -46,7 +46,6 @@ export default function Destinations() {
     setRecherche('');
     setFiltreStatut('');
   };
-{/*
   const sauvegarder = async (form) => {
     try {
       if (enEdition) {
@@ -58,10 +57,22 @@ export default function Destinations() {
       setModalOuvert(false);
       setEnEdition(null);
     } catch (error) {
-      alert('Erreur : ' + (error.response?.data?.error || error.message));
+      console.error('ERREUR DESTINATION :', {
+        message: error.message,
+        status: error.response?.status,
+        data: error.response?.data,
+        url: error.config?.url,
+        method: error.config?.method
+      });
+
+      alert(
+        'Erreur : ' +
+        (error.response?.data?.error ||
+         error.response?.data?.message ||
+         error.message)
+      );
     }
   };
-*/}
   const sauvegarder = async (form) => {
   } catch (error) {
   console.error('ERREUR DESTINATION :', {
