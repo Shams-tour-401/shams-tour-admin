@@ -18,7 +18,7 @@ export default function Demandes() {
     chargerDemandes();
   }, []);
 
-import { demandesService } from '../services/demandes';
+
 
 const chargerDemandes = async () => {
   try {
