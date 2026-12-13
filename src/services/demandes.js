@@ -1,4 +1,4 @@
-
+// src/services/demandes.js
 import api from './api';
 
 export const demandesService = {
@@ -36,6 +36,15 @@ export const demandesService = {
     const response = await api.post(
       `/demandes/${id}/notes`,
       { texte }
+    );
+    return response.data;
+  },
+
+  // ✅ NOUVELLE MÉTHODE : Enregistrer un appel
+  async enregistrerAppel(id, resultat, resume = '') {
+    const response = await api.post(
+      `/demandes/${id}/appels`,
+      { resultat, resume }
     );
     return response.data;
   }
