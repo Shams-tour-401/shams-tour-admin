@@ -140,7 +140,7 @@ const Container = styled.div`
   --muted: #8a7e76;
   --border: #eadfd0;
   --surface: #ffffff;
-  --bg: #faf5ec;
+  --bg: #9B111E;
   --sun: #fdf0dc;
   --ok: #1e8a3a;
   --danger: #b42318;
