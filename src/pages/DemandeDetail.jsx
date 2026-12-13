@@ -362,96 +362,96 @@ export default function DemandeDetail() {
               )}
             </ActionsRapidesDroite>
 
-            {/* Autres actions rapides selon le statut */}
-            <ActionsRapidesDroite>
-              {demande.statut === 'demande_recue' && (
-                <Btn
-                  type="button"
-                  $compact
-                  onClick={() => changerStatut('a_contacter')}
-                  disabled={changementEnCours}
-                >
-                  <Phone size={16} />
-                  Marquer "à contacter"
-                </Btn>
-              )}
+           {/* Autres actions rapides selon le statut */}
+<ActionsRapidesDroite>
+  {demande.statut === 'demande_recue' && (
+    <Btn
+      type="button"
+      $compact
+      onClick={() => changerStatut('a_contacter')}
+      disabled={changementEnCours}
+    >
+      <Phone size={16} />
+      Marquer "à contacter"
+    </Btn>
+  )}
 
-              {demande.statut === 'disponibilites_a_verifier' && (
-                <Btn
-                  type="button"
-                  $compact
-                  $variant="success"
-                  onClick={() => changerStatut('confirmee')}
-                  disabled={changementEnCours}
-                >
-                  <CheckCircle2 size={16} />
-                  Confirmer directement
-                </Btn>
-              )}
+  {demande.statut === 'disponibilites_a_verifier' && (
+    <Btn
+      type="button"
+      $compact
+      $variant="success"
+      onClick={() => changerStatut('confirmee')}
+      disabled={changementEnCours}
+    >
+      <CheckCircle2 size={16} />
+      Confirmer directement
+    </Btn>
+  )}
 
-              {demande.statut === 'proposition_a_valider' && (
-                <Btn
-                  type="button"
-                  $compact
-                  $variant="success"
-                  onClick={() => changerStatut('confirmee')}
-                  disabled={changementEnCours}
-                >
-                  <CheckCircle2 size={16} />
-                  Confirmer la réservation
-                </Btn>
-              )}
+  {demande.statut === 'proposition_a_valider' && (
+    <Btn
+      type="button"
+      $compact
+      $variant="success"
+      onClick={() => changerStatut('confirmee')}
+      disabled={changementEnCours}
+    >
+      <CheckCircle2 size={16} />
+      Confirmer la réservation
+    </Btn>
+  )}
 
-              {demande.statut !== 'annulee' &&
-                demande.statut !== 'confirmee' &&
-                demande.stats_appels &&
-                demande.stats_appels.total >= 3 && (
-                  <Btn
-                    type="button"
-                    $compact
-                    $variant="warning"
-                    onClick={() => {
-                      const motif = prompt(
-                        'Motif :\n\n' +
-                        '⚠️ Conditions remplies : ' + demande.stats_appels.total + ' tentatives\n\n' +
-                        'Tapez "injoignable" pour confirmer l\'annulation :'
-                      );
-                      if (motif && motif.toLowerCase().includes('injoignable')) {
-                        changerStatut('annulee', 'injoignable');
-                      }
-                    }}
-                    disabled={changementEnCours}
-                  >
-                    <PhoneOff size={16} />
-                    Marquer "injoignable"
-                  </Btn>
-                )}
+  {demande.statut !== 'annulee' &&
+    demande.statut !== 'confirmee' &&
+    demande.stats_appels &&
+    demande.stats_appels.total >= 3 && (
+      <Btn
+        type="button"
+        $compact
+        $variant="warning"
+        onClick={() => {
+          const motif = prompt(
+            'Motif :\n\n' +
+            '⚠️ Conditions remplies : ' + demande.stats_appels.total + ' tentatives\n\n' +
+            'Tapez "injoignable" pour confirmer l\'annulation :'
+          );
+          if (motif && motif.toLowerCase().includes('injoignable')) {
+            changerStatut('annulee', 'injoignable');
+          }
+        }}
+        disabled={changementEnCours}
+      >
+        <PhoneOff size={16} />
+        Marquer "injoignable"
+      </Btn>
+    )}
 
-              {demande.statut === 'confirmee' && (
-                <Btn
-                  type="button"
-                  $compact
-                  $variant="danger"
-                  onClick={() => changerStatut('annulee')}
-                  disabled={changementEnCours}
-                >
-                  <XCircle size={16} />
-                  Annuler (admin)
-                </Btn>
-              )}
+  {demande.statut === 'confirmee' && (
+    <Btn
+      type="button"
+      $compact
+      $variant="danger"
+      onClick={() => changerStatut('annulee')}
+      disabled={changementEnCours}
+    >
+      <XCircle size={16} />
+      Annuler (admin)
+    </Btn>
+  )}
 
-              {demande.statut === 'annulee' && (
-                <Btn
-                  type="button"
-                  $compact
-                  onClick={() => changerStatut('a_contacter')}
-                  disabled={changementEnCours}
-                >
-                  <RotateCcw size={16} />
-                  Réouvrir la demande
-                </Btn>
-              )}
-            </ActionsRapidesDroite>
+  {demande.statut === 'annulee' && (
+    <Btn
+      type="button"
+      $compact
+      onClick={() => changerStatut('a_contacter')}
+      disabled={changementEnCours}
+    >
+      <RotateCcw size={16} />
+      Réouvrir la demande
+    </Btn>
+  )}
+</ActionsRapidesDroite>
 
             {/* GIF en bas du bloc Actions */}
             <GifActions
