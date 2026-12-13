@@ -261,20 +261,46 @@ export default function DemandeDetail() {
           {/* Actions */}
           <Card titre="Actions" Icon={Settings}>
             {/* Select statut : compact, aligné à gauche */}
-            <StatutWrap>
-              <Label>Changer le statut :</Label>
-              <Select
-                value={demande.statut}
-                onChange={(e) => changerStatut(e.target.value)}
-                disabled={changementEnCours}
-              >
-                {statutsDisponibles.map((s) => (
-                  <option key={s.value} value={s.value}>
-                    {s.label}
-                  </option>
-                ))}
-              </Select>
-            </StatutWrap>
+         // 1. Désactiver le Select si le statut est confirmée
+<StatutWrap>
+  <Label>Changer le statut :</Label>
+  <Select
+    value={demande.statut}
+    onChange={(e) => changerStatut(e.target.value)}
+    disabled={changementEnCours || demande.statut === 'confirmee'} // ✅ AJOUT
+  >
+    {statutsDisponibles.map((s) => (
+      <option 
+        key={s.value} 
+        value={s.value}
+        disabled={demande.statut === 'confirmee' && s.value !== 'annulee'} // ✅ AJOUT
+      >
+        {s.label}
+      </option>
+    ))}
+  </Select>
+</StatutWrap>
+
+            {demande.statut === 'annulee' && (
+  <Btn ...>
+    <RotateCcw size={16} />
+    Réouvrir la demande
+  </Btn>
+)}
+
+// 3. Garder uniquement le bouton "Annuler" pour l'admin si confirmée
+{demande.statut === 'confirmee' && (
+  <Btn
+    type="button"
+    $compact
+    $variant="danger"
+    onClick={() => changerStatut('annulee')}
+    disabled={changementEnCours}
+  >
+    <XCircle size={16} />
+    Annuler (admin)
+  </Btn>
+)}
 
             {/* Compteur d'appels */}
             {demande.stats_appels && demande.stats_appels.total > 0 && (
