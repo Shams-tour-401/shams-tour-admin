@@ -6,11 +6,62 @@ import {
   ArrowLeft, User, Phone, PhoneCall, PhoneOff, Compass,
   AlertTriangle, MessageSquare, StickyNote, Settings, FileText,
   History, Plus, X, Trash2, CheckCircle2, XCircle, RotateCcw,
-  TrendingUp, ClipboardCheck, Mail, Clock, Wallet, MapPin,
-  Calendar, Users, Sparkles, Activity, Sun
+  TrendingUp, ClipboardCheck, Mail, Clock, MapPin,
+  Calendar, Users, Sparkles, Activity, Sun, Venus, Mars
 } from 'lucide-react';
 import { demandesService } from '../services/demandes';
 import { propositionsService } from '../services/propositions';
+
+// ✅ Mapping des indicatifs → pays (drapeau + nom)
+const PAYS_BY_INDICATIF = {
+  '+261': { nom: 'Madagascar', drapeau: '🇲🇬', code: 'MG' },
+  '+33':  { nom: 'France', drapeau: '🇫🇷', code: 'FR' },
+  '+262': { nom: 'La Réunion', drapeau: '🇷🇪', code: 'RE' },
+  '+230': { nom: 'Maurice', drapeau: '🇲🇺', code: 'MU' },
+  '+269': { nom: 'Comores', drapeau: '🇰🇲', code: 'KM' },
+  '+27':  { nom: 'Afrique du Sud', drapeau: '🇿🇦', code: 'ZA' },
+  '+1':   { nom: 'États-Unis / Canada', drapeau: '🇺🇸', code: 'US' },
+  '+44':  { nom: 'Royaume-Uni', drapeau: '🇬🇧', code: 'GB' },
+  '+49':  { nom: 'Allemagne', drapeau: '🇩🇪', code: 'DE' },
+  '+39':  { nom: 'Italie', drapeau: '🇮🇹', code: 'IT' },
+  '+34':  { nom: 'Espagne', drapeau: '🇪🇸', code: 'ES' },
+  '+32':  { nom: 'Belgique', drapeau: '🇧🇪', code: 'BE' },
+  '+41':  { nom: 'Suisse', drapeau: '🇨🇭', code: 'CH' },
+  '+61':  { nom: 'Australie', drapeau: '🇦🇺', code: 'AU' },
+  '+81':  { nom: 'Japon', drapeau: '🇯🇵', code: 'JP' },
+  '+86':  { nom: 'Chine', drapeau: '🇨🇳', code: 'CN' },
+  '+91':  { nom: 'Inde', drapeau: '🇮🇳', code: 'IN' },
+  '+55':  { nom: 'Brésil', drapeau: '🇧🇷', code: 'BR' },
+  '+7':   { nom: 'Russie', drapeau: '🇷🇺', code: 'RU' },
+};
+
+// ✅ Détecter le pays à partir du numéro
+function detecterPays(telephone) {
+  if (!telephone) return { nom: 'Inconnu', drapeau: '🌍', code: '??' };
+  
+  // Trier par longueur d'indicatif décroissante
+  const indicatifs = Object.keys(PAYS_BY_INDICATIF).sort((a, b) => b.length - a.length);
+  
+  for (const indicatif of indicatifs) {
+    if (telephone.startsWith(indicatif)) {
+      return PAYS_BY_INDICATIF[indicatif];
+    }
+  }
+  
+  // Fallback : si commence par 0 → Madagascar
+  if (telephone.startsWith('0')) {
+    return PAYS_BY_INDICATIF['+261'];
+  }
+  
+  return { nom: 'Inconnu', drapeau: '🌍', code: '??' };
+}
+
+// ✅ Formater le sexe
+function formatSexe(sexe) {
+  if (sexe === 'M') return { label: 'M.', icon: Mars, color: '#2f6fd6' };
+  if (sexe === 'F') return { label: 'Mme', icon: Venus, color: '#d6336c' };
+  return { label: 'N/A', icon: User, color: '#6b7280' };
+}
 
 const CRENEAUX_LABELS = {
   'matin': 'Matin',
@@ -133,119 +184,136 @@ export default function DemandeDetail() {
   // ✅ Détection du type
   const estCircuit = Number(demande.sans_circuit) === 0;
   const elements = demande.elements || [];
-
-  // ✅ Calcul du prix par activité (pour l'affichage détaillé)
   const nbAdultes = Number(demande.adultes) || 0;
   const nbEnfants = Number(demande.enfants) || 0;
 
+  // ✅ Détection du pays à partir du téléphone
+  const pays = detecterPays(demande.telephone);
+
+  // ✅ Sexe du client
+  const sexeInfo = formatSexe(demande.sexe);
+  const SexeIcon = sexeInfo.icon;
+
+  // ✅ Initiales pour l'avatar
+  const initiales = (demande.nom_client || '?')
+    .split(' ')
+    .map(w => w[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+
   return (
     <Page>
+      {/* ✅ HEADER AMÉLIORÉ */}
       <Header>
-        <div>
+        <HeaderLeft>
           <Retour to="/demandes">
             <ArrowLeft size={14} /> Retour aux demandes
           </Retour>
-          <Reference>{demande.reference}</Reference>
-          <ClientLine>
-            <span><User size={14} /> {demande.nom_client}</span>
-            <span><Phone size={14} /> {demande.telephone}</span>
-            {demande.email && <span><Mail size={14} /> {demande.email}</span>}
-          </ClientLine>
-        </div>
+          
+          <HeaderContent>
+            {/* Avatar avec initiales */}
+            <Avatar>{initiales}</Avatar>
+            
+            <HeaderInfo>
+              <ReferenceLine>
+                <Reference>{demande.reference}</Reference>
+                <TypeBadge $type={estCircuit ? 'circuit' : 'activite'}>
+                  {estCircuit ? '🗺️ Circuit' : '🚶 Activité'}
+                </TypeBadge>
+              </ReferenceLine>
+              
+              {/* Nom avec sexe */}
+              <ClientName>
+                <SexeBadge $color={sexeInfo.color}>
+                  <SexeIcon size={14} />
+                  {sexeInfo.label}
+                </SexeBadge>
+                <span>{demande.nom_client}</span>
+              </ClientName>
+              
+              {/* Contact avec drapeau */}
+              <ContactLine>
+                <ContactItem>
+                  <span style={{ fontSize: 18 }}>{pays.drapeau}</span>
+                  <span>{pays.nom}</span>
+                </ContactItem>
+                <ContactItem>
+                  <Phone size={14} />
+                  <a href={`tel:${demande.telephone}`}>{demande.telephone}</a>
+                </ContactItem>
+                {demande.email && (
+                  <ContactItem>
+                    <Mail size={14} />
+                    <a href={`mailto:${demande.email}`}>{demande.email}</a>
+                  </ContactItem>
+                )}
+              </ContactLine>
+            </HeaderInfo>
+          </HeaderContent>
+        </HeaderLeft>
+        
         <StatutBadge statut={demande.statut} />
       </Header>
 
       <Grid>
         {/* Colonne gauche */}
         <Colonne>
-          {/* ✅ CRITÈRES DU VOYAGE — VERSION ENRICHIE */}
+          {/* ✅ CRITÈRES DU VOYAGE */}
           <Card titre="Critères du voyage" Icon={Compass}>
-            {/* Type de demande */}
             <Info
               label="Type"
               valeur={estCircuit ? '🗺️ Circuit' : '🚶 Activité / Séjour'}
             />
-
-            {/* Destination */}
             <Info
               label="Destination"
               valeur={demande.destination_nom || 'Séjour personnalisé'}
             />
-
-            {/* Date de départ */}
             <Info
               label="Date de départ"
               valeur={new Date(demande.date_depart).toLocaleDateString('fr-FR')}
             />
-
-            {/* Nombre de jours */}
             <Info
               label="Nombre de jours"
               valeur={demande.nombre_jours}
             />
-
-            {/* Créneau de rappel */}
             {demande.creneau_rappel && (
               <Info
                 label="Créneau de rappel"
                 valeur={CRENEAUX_LABELS[demande.creneau_rappel] || demande.creneau_rappel}
               />
             )}
-
-            {/* Voyageurs */}
             <Info
               label="Voyageurs"
               valeur={`${nbAdultes} adulte(s)${nbEnfants > 0 ? ` + ${nbEnfants} enfant(s)` : ''}`}
             />
-
-            {/* Profil */}
             {demande.profil && (
               <Info label="Profil" valeur={demande.profil} />
             )}
-
-            {/* Envies */}
             {demande.envies && (
               <Info label="Envies" valeur={demande.envies} />
             )}
-
-            {/* Rythme */}
             {demande.rythme && (
               <Info label="Rythme" valeur={demande.rythme} />
             )}
-
-            {/* Budget */}
             {demande.budget && (
               <Info
                 label="Budget"
                 valeur={`${demande.budget.toLocaleString('fr-FR')} Ar (${demande.budget_type === 'total_groupe' ? 'total groupe' : 'par personne'})`}
               />
             )}
-
-            {/* ✅ PRIX TOTAL ESTIMÉ */}
             {demande.prix_estime && (
               <Info
                 label="Prix total estimé"
                 valeur={
-                  <span style={{ color: '#C0392B', fontWeight: 700 }}>
+                  <span style={{ color: '#C0392B', fontWeight: 700, fontSize: 16 }}>
                     {Number(demande.prix_estime).toLocaleString('fr-FR')} Ar
                   </span>
                 }
               />
             )}
 
-            {/* ✅ EMAIL */}
-            {demande.email && (
-              <Info
-                label="Email"
-                valeur={
-                  <a href={`mailto:${demande.email}`} style={{ color: '#2f6fd6' }}>
-                    {demande.email}
-                  </a>
-                }
-              />
-            )}
-
-            {/* ✅ ACTIVITÉS CHOISIES */}
+            {/* Activités */}
             {elements.length > 0 && (
               <div style={{ marginTop: 12 }}>
                 <SectionLabel>
@@ -697,10 +765,123 @@ const Page = styled.div`
 `;
 const Loading = styled.div`padding: 64px 16px; text-align: center; font-size: 14px; color: var(--text-muted);`;
 const ErreurBox = styled.div`padding: 16px 20px; text-align: center; font-size: 14px; color: #b42318; background: #fef3f2; border: 1px solid #fecdca; border-radius: 12px;`;
-const Header = styled.div`display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px; margin-bottom: 16px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; @media (min-width: 640px) { padding: 20px 24px; }`;
-const Retour = styled(Link)`display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 13px; color: var(--text-muted); transition: color 0.15s ease; &:hover { color: #2f6fd6; }`;
-const Reference = styled.h1`margin: 0 0 6px; font-size: 24px; font-weight: 700; letter-spacing: -0.01em; color: var(--text-primary);`;
-const ClientLine = styled.p`display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; font-size: 14px; color: var(--text-muted); span { display: inline-flex; align-items: center; gap: 6px; }`;
+
+// ✅ HEADER AMÉLIORÉ
+const Header = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  margin-bottom: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+`;
+const HeaderLeft = styled.div`
+  flex: 1;
+  min-width: 0;
+`;
+const Retour = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--text-muted);
+  transition: color 0.15s ease;
+  &:hover { color: #2f6fd6; }
+`;
+const HeaderContent = styled.div`
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+`;
+const Avatar = styled.div`
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2f6fd6, #7c3aed);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 700;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(47, 111, 214, 0.25);
+`;
+const HeaderInfo = styled.div`
+  flex: 1;
+  min-width: 0;
+`;
+const ReferenceLine = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+`;
+const Reference = styled.h1`
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+`;
+const TypeBadge = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: white;
+  background: ${({ $type }) => $type === 'circuit' ? '#2f6fd6' : '#16a34a'};
+  border-radius: 999px;
+`;
+const ClientName = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+`;
+const SexeBadge = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: ${({ $color }) => $color};
+  background: ${({ $color }) => `${$color}15`};
+  border-radius: 6px;
+`;
+const ContactLine = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 13px;
+  color: var(--text-muted);
+`;
+const ContactItem = styled.div`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  a {
+    color: var(--text-primary);
+    font-weight: 600;
+    transition: color 0.15s ease;
+    &:hover { color: #2f6fd6; }
+  }
+`;
+
 const Badge = styled.span`display: inline-block; padding: 5px 14px; font-size: 12px; font-weight: 600; color: ${toneFg}; background: ${toneBg}; border-radius: 999px;`;
 const Grid = styled.div`display: grid; grid-template-columns: 1fr; gap: 16px; @media (min-width: 1000px) { grid-template-columns: 1fr 1fr; }`;
 const Colonne = styled.div`display: flex; flex-direction: column; gap: 16px; min-width: 0;`;
