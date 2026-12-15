@@ -234,10 +234,18 @@ export default function DemandeDetail() {
               
               {/* Contact avec drapeau */}
               <ContactLine>
-                <ContactItem>
-                  <span style={{ fontSize: 18 }}>{pays.drapeau}</span>
-                  <span>{pays.nom}</span>
-                </ContactItem>
+<ContactItem>
+  {pays.code && pays.code !== '??' ? (
+    <img 
+      src={`https://flagcdn.com/w40/${pays.code.toLowerCase()}.png`}
+      alt={pays.nom}
+      style={{ width: 22, height: 16, borderRadius: 3, objectFit: 'cover' }}
+    />
+  ) : (
+    <span style={{ fontSize: 18 }}>🌍</span>
+  )}
+  <span>{pays.nom}</span>
+</ContactItem>
                 <ContactItem>
                   <Phone size={14} />
                   <a href={`tel:${demande.telephone}`}>{demande.telephone}</a>
