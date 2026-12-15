@@ -64,12 +64,12 @@ function formatSexe(sexe) {
 
   // Masculin
   if (s === 'm' || s === 'homme' || s === 'h' || s === 'male' || s === 'man') {
-    return { label: 'Monsieur', icon: Mars, color: '#2f6fd6' };
+    return { label: 'Homme', icon: Mars, color: '#2f6fd6' };
   }
 
   // Féminin
   if (s === 'f' || s === 'femme' || s === 'female' || s === 'woman' || s === 'madame' || s === 'mme') {
-    return { label: 'Madame', icon: Venus, color: '#d6336c' };
+    return { label: 'Femme', icon: Venus, color: '#d6336c' };
   }
 
   return { label: 'N/A', icon: User, color: '#6b7280' };
