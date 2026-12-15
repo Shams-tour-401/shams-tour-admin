@@ -6,10 +6,18 @@ import {
   ArrowLeft, User, Phone, PhoneCall, PhoneOff, Compass,
   AlertTriangle, MessageSquare, StickyNote, Settings, FileText,
   History, Plus, X, Trash2, CheckCircle2, XCircle, RotateCcw,
-  TrendingUp, ClipboardCheck
+  TrendingUp, ClipboardCheck, Mail, Clock, Wallet, MapPin,
+  Calendar, Users, Sparkles, Activity, Sun
 } from 'lucide-react';
 import { demandesService } from '../services/demandes';
 import { propositionsService } from '../services/propositions';
+
+const CRENEAUX_LABELS = {
+  'matin': 'Matin',
+  'midi': 'Midi',
+  'apres-midi': 'Après-midi',
+  'soir': 'Soir'
+};
 
 export default function DemandeDetail() {
   const { id } = useParams();
@@ -122,6 +130,14 @@ export default function DemandeDetail() {
     { value: 'annulee', label: 'Annulée' }
   ];
 
+  // ✅ Détection du type
+  const estCircuit = Number(demande.sans_circuit) === 0;
+  const elements = demande.elements || [];
+
+  // ✅ Calcul du prix par activité (pour l'affichage détaillé)
+  const nbAdultes = Number(demande.adultes) || 0;
+  const nbEnfants = Number(demande.enfants) || 0;
+
   return (
     <Page>
       <Header>
@@ -133,6 +149,7 @@ export default function DemandeDetail() {
           <ClientLine>
             <span><User size={14} /> {demande.nom_client}</span>
             <span><Phone size={14} /> {demande.telephone}</span>
+            {demande.email && <span><Mail size={14} /> {demande.email}</span>}
           </ClientLine>
         </div>
         <StatutBadge statut={demande.statut} />
@@ -141,16 +158,134 @@ export default function DemandeDetail() {
       <Grid>
         {/* Colonne gauche */}
         <Colonne>
+          {/* ✅ CRITÈRES DU VOYAGE — VERSION ENRICHIE */}
           <Card titre="Critères du voyage" Icon={Compass}>
-            <Info label="Destination" valeur={demande.destination_nom} />
-            <Info label="Date de départ" valeur={new Date(demande.date_depart).toLocaleDateString('fr-FR')} />
-            <Info label="Nombre de jours" valeur={demande.nombre_jours} />
-            <Info label="Voyageurs" valeur={`${demande.adultes} adulte(s)${demande.enfants > 0 ? ` + ${demande.enfants} enfant(s)` : ''}`} />
-            {demande.profil && <Info label="Profil" valeur={demande.profil} />}
-            {demande.envies && <Info label="Envies" valeur={demande.envies} />}
-            {demande.rythme && <Info label="Rythme" valeur={demande.rythme} />}
+            {/* Type de demande */}
+            <Info
+              label="Type"
+              valeur={estCircuit ? '🗺️ Circuit' : '🚶 Activité / Séjour'}
+            />
+
+            {/* Destination */}
+            <Info
+              label="Destination"
+              valeur={demande.destination_nom || 'Séjour personnalisé'}
+            />
+
+            {/* Date de départ */}
+            <Info
+              label="Date de départ"
+              valeur={new Date(demande.date_depart).toLocaleDateString('fr-FR')}
+            />
+
+            {/* Nombre de jours */}
+            <Info
+              label="Nombre de jours"
+              valeur={demande.nombre_jours}
+            />
+
+            {/* Créneau de rappel */}
+            {demande.creneau_rappel && (
+              <Info
+                label="Créneau de rappel"
+                valeur={CRENEAUX_LABELS[demande.creneau_rappel] || demande.creneau_rappel}
+              />
+            )}
+
+            {/* Voyageurs */}
+            <Info
+              label="Voyageurs"
+              valeur={`${nbAdultes} adulte(s)${nbEnfants > 0 ? ` + ${nbEnfants} enfant(s)` : ''}`}
+            />
+
+            {/* Profil */}
+            {demande.profil && (
+              <Info label="Profil" valeur={demande.profil} />
+            )}
+
+            {/* Envies */}
+            {demande.envies && (
+              <Info label="Envies" valeur={demande.envies} />
+            )}
+
+            {/* Rythme */}
+            {demande.rythme && (
+              <Info label="Rythme" valeur={demande.rythme} />
+            )}
+
+            {/* Budget */}
             {demande.budget && (
-              <Info label="Budget" valeur={`${demande.budget.toLocaleString('fr-FR')} Ar (${demande.budget_type === 'total_groupe' ? 'total groupe' : 'par personne'})`} />
+              <Info
+                label="Budget"
+                valeur={`${demande.budget.toLocaleString('fr-FR')} Ar (${demande.budget_type === 'total_groupe' ? 'total groupe' : 'par personne'})`}
+              />
+            )}
+
+            {/* ✅ PRIX TOTAL ESTIMÉ */}
+            {demande.prix_estime && (
+              <Info
+                label="Prix total estimé"
+                valeur={
+                  <span style={{ color: '#C0392B', fontWeight: 700 }}>
+                    {Number(demande.prix_estime).toLocaleString('fr-FR')} Ar
+                  </span>
+                }
+              />
+            )}
+
+            {/* ✅ EMAIL */}
+            {demande.email && (
+              <Info
+                label="Email"
+                valeur={
+                  <a href={`mailto:${demande.email}`} style={{ color: '#2f6fd6' }}>
+                    {demande.email}
+                  </a>
+                }
+              />
+            )}
+
+            {/* ✅ ACTIVITÉS CHOISIES */}
+            {elements.length > 0 && (
+              <div style={{ marginTop: 12 }}>
+                <SectionLabel>
+                  {estCircuit ? 'Programme du circuit' : 'Activités choisies'}
+                  {' '}({elements.length})
+                </SectionLabel>
+                <ActivitiesList>
+                  {elements.map((el, index) => {
+                    const prixA = Number(el.prix_vente) || 0;
+                    const prixE = Number(el.prix_enfant) || 0;
+                    let totalAct = (prixA * nbAdultes) + (prixE * nbEnfants);
+                    const prixMin = Number(el.prix_minimal) || 0;
+                    if (prixMin && totalAct < prixMin) totalAct = prixMin;
+
+                    return (
+                      <ActivityItem key={el.id || index}>
+                        <ActivityRow>
+                          <ActivityNom>
+                            {el.nom || el.activite_nom || 'Activité'}
+                          </ActivityNom>
+                          {el.duree_min && (
+                            <ActivityDuree>
+                              <Clock size={12} /> {Math.floor(el.duree_min / 60)}h{el.duree_min % 60 > 0 ? `${el.duree_min % 60}min` : ''}
+                            </ActivityDuree>
+                          )}
+                        </ActivityRow>
+                        {el.description && (
+                          <ActivityDesc>{el.description}</ActivityDesc>
+                        )}
+                        <ActivityPrice>
+                          {nbAdultes} A × {prixA.toLocaleString('fr-FR')} Ar
+                          {nbEnfants > 0 && prixE > 0 && ` + ${nbEnfants} E × ${prixE.toLocaleString('fr-FR')} Ar`}
+                          {prixMin > 0 && totalAct === prixMin && ' (prix min. appliqué)'}
+                          {' '}= <strong>{totalAct.toLocaleString('fr-FR')} Ar</strong>
+                        </ActivityPrice>
+                      </ActivityItem>
+                    );
+                  })}
+                </ActivitiesList>
+              </div>
             )}
           </Card>
 
@@ -174,7 +309,12 @@ export default function DemandeDetail() {
 
           <Card titre="Notes internes" Icon={StickyNote}>
             <NoteForm>
-              <Textarea value={nouvelleNote} onChange={(e) => setNouvelleNote(e.target.value)} placeholder="Ajouter une note interne..." rows="2" />
+              <Textarea
+                value={nouvelleNote}
+                onChange={(e) => setNouvelleNote(e.target.value)}
+                placeholder="Ajouter une note interne..."
+                rows="2"
+              />
               <Btn type="button" $block onClick={ajouterNote} disabled={!nouvelleNote.trim() || ajoutNoteEnCours}>
                 <Plus size={16} />
                 {ajoutNoteEnCours ? '...' : 'Ajouter la note'}
@@ -200,7 +340,6 @@ export default function DemandeDetail() {
         {/* Colonne droite */}
         <Colonne>
           <Card titre="Actions" Icon={Settings}>
-            {/* ✅ Select statut : désactivé si confirmée */}
             <StatutWrap>
               <Label>Changer le statut :</Label>
               <Select
@@ -229,47 +368,40 @@ export default function DemandeDetail() {
             )}
 
             <ActionsRapidesDroite>
-              {/* 1. Enregistrer un appel */}
               <Btn type="button" $compact $variant="primary" onClick={() => setModalAppel(true)}>
                 <PhoneCall size={16} /> Enregistrer un appel
               </Btn>
 
-              {/* 2. Vérifier disponibilités */}
               {demande.statut === 'a_contacter' && (
                 <Btn type="button" $compact $variant="violet" onClick={() => changerStatut('disponibilites_a_verifier')} disabled={changementEnCours}>
                   <ClipboardCheck size={16} /> Vérifier disponibilités
                 </Btn>
               )}
 
-              {/* 3. Annuler la demande */}
               {demande.statut !== 'annulee' && demande.statut !== 'confirmee' && (
                 <Btn type="button" $compact $variant="danger" onClick={() => changerStatut('annulee')} disabled={changementEnCours}>
                   <XCircle size={16} /> Annuler
                 </Btn>
               )}
 
-              {/* 4. Marquer "à contacter" */}
               {demande.statut === 'demande_recue' && (
                 <Btn type="button" $compact onClick={() => changerStatut('a_contacter')} disabled={changementEnCours}>
                   <Phone size={16} /> Marquer "à contacter"
                 </Btn>
               )}
 
-              {/* 5. Confirmer directement */}
               {demande.statut === 'disponibilites_a_verifier' && (
                 <Btn type="button" $compact $variant="success" onClick={() => changerStatut('confirmee')} disabled={changementEnCours}>
                   <CheckCircle2 size={16} /> Confirmer directement
                 </Btn>
               )}
 
-              {/* 6. Confirmer la réservation */}
               {demande.statut === 'proposition_a_valider' && (
                 <Btn type="button" $compact $variant="success" onClick={() => changerStatut('confirmee')} disabled={changementEnCours}>
                   <CheckCircle2 size={16} /> Confirmer la réservation
                 </Btn>
               )}
 
-              {/* 7. Marquer "injoignable" */}
               {demande.statut !== 'annulee' && demande.statut !== 'confirmee' && demande.stats_appels && demande.stats_appels.total >= 3 && (
                 <Btn type="button" $compact $variant="warning"
                   onClick={() => {
@@ -282,22 +414,18 @@ export default function DemandeDetail() {
                 </Btn>
               )}
 
-              {/* 8. Annuler (admin) si confirmée */}
               {demande.statut === 'confirmee' && (
                 <Btn type="button" $compact $variant="danger" onClick={() => changerStatut('annulee')} disabled={changementEnCours}>
                   <XCircle size={16} /> Annuler (admin)
                 </Btn>
               )}
 
-              {/* 9. Réouvrir si annulée */}
               {demande.statut === 'annulee' && (
                 <Btn type="button" $compact onClick={() => changerStatut('a_contacter')} disabled={changementEnCours}>
                   <RotateCcw size={16} /> Réouvrir la demande
                 </Btn>
               )}
             </ActionsRapidesDroite>
-
-            <GifActions src="/assets/ton-gif.gif" alt="" aria-hidden="true" />
           </Card>
 
           {/* Propositions */}
@@ -360,7 +488,6 @@ export default function DemandeDetail() {
             )}
           </Card>
 
-          {/* Historique */}
           <Card titre="Historique" Icon={History}>
             {demande.evenements && demande.evenements.length > 0 ? (
               demande.evenements.map((e) => (
@@ -400,7 +527,12 @@ function Card({ titre, Icon, warning, children }) {
 }
 
 function Info({ label, valeur }) {
-  return (<InfoRow><InfoLabel>{label}</InfoLabel><InfoValeur>{valeur}</InfoValeur></InfoRow>);
+  return (
+    <InfoRow>
+      <InfoLabel>{label}</InfoLabel>
+      <InfoValeur>{valeur}</InfoValeur>
+    </InfoRow>
+  );
 }
 
 function StatutBadge({ statut }) {
@@ -463,8 +595,15 @@ function ModalAppel({ onSave, onClose }) {
 function ModalProposition({ onSave, onClose }) {
   const [elements, setElements] = useState([{ jour: 1, libelle: '', prix: 0, duree_min: 0 }]);
   const ajouterElement = () => setElements(prev => [...prev, { jour: 1, libelle: '', prix: 0, duree_min: 0 }]);
-  const modifierElement = (index, field, value) => setElements(prev => { const copie = [...prev]; copie[index] = { ...copie[index], [field]: value }; return copie; });
-  const supprimerElement = (index) => { if (elements.length === 1) return; setElements(prev => prev.filter((_, i) => i !== index)); };
+  const modifierElement = (index, field, value) => setElements(prev => {
+    const copie = [...prev];
+    copie[index] = { ...copie[index], [field]: value };
+    return copie;
+  });
+  const supprimerElement = (index) => {
+    if (elements.length === 1) return;
+    setElements(prev => prev.filter((_, i) => i !== index));
+  };
   const handleSubmit = (e) => {
     e.preventDefault();
     const elementsValides = elements.filter(el => el.libelle.trim() !== '');
@@ -586,7 +725,6 @@ const Textarea = styled.textarea` ${controlStyles} resize: vertical; `;
 const Btn = styled.button`display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: ${({ $block }) => ($block ? '100%' : 'auto')}; padding: ${({ $small, $compact }) => $compact ? '6px 10px' : $small ? '8px 12px' : '10px 16px'}; font-family: inherit; font-size: ${({ $small, $compact }) => $compact ? '12px' : $small ? '13px' : '14px'}; font-weight: 600; color: ${(p) => variant(p).fg}; background: ${(p) => variant(p).bg}; border: 1px solid ${(p) => variant(p).border}; border-radius: 10px; cursor: pointer; transition: background-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease; &:hover:not(:disabled) { background: ${(p) => variant(p).hover}; } &:active:not(:disabled) { transform: translateY(1px); } &:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(47, 111, 214, 0.25); } &:disabled { opacity: 0.5; cursor: not-allowed; }`;
 const ActionsRapidesDroite = styled.div`display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 12px; & > button { white-space: nowrap; }`;
 const StatutWrap = styled.div`display: flex; flex-direction: column; align-items: flex-start; gap: 4px; select { width: auto; min-width: 180px; padding: 7px 10px; font-size: 13px; } label { margin-bottom: 0; }`;
-const GifActions = styled.img`display: block; width: 100%; max-width: 200px; height: auto; margin: 16px 0 0 auto; border-radius: 10px;`;
 const CompteurAppels = styled.div`display: flex; gap: 12px; padding: 12px; margin: 14px 0 12px; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 10px;`;
 const CompteurItem = styled.div`flex: 1; display: flex; flex-direction: column; align-items: center; font-size: 11px; color: var(--text-muted); strong { font-size: 20px; line-height: 1.2; color: var(--text-primary); font-variant-numeric: tabular-nums; }`;
 const CreerWrap = styled.div`margin-bottom: 12px;`;
@@ -616,3 +754,55 @@ const ElementFormGrid = styled.div`display: grid; grid-template-columns: 1fr 1fr
 const BtnSuppr = styled.button`display: flex; align-items: center; justify-content: center; height: 40px; color: #b42318; background: var(--bg-surface); border: 1px solid #fecdca; border-radius: 10px; cursor: pointer; transition: background-color 0.15s ease; &:hover:not(:disabled) { background: #fef3f2; } &:disabled { opacity: 0.4; cursor: not-allowed; }`;
 const AjouterWrap = styled.div`margin-bottom: 16px;`;
 const TotalProposition = styled.div`display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; margin-bottom: 16px; font-size: 14px; color: var(--text-secondary); background: var(--bg-soft); border-radius: 10px; strong { font-size: 16px; color: var(--text-primary); font-variant-numeric: tabular-nums; }`;
+
+// ✅ NOUVEAUX STYLES pour les activités
+const SectionLabel = styled.div`
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+`;
+const ActivitiesList = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+`;
+const ActivityItem = styled.div`
+  padding: 10px 12px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+`;
+const ActivityRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+`;
+const ActivityNom = styled.div`
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+`;
+const ActivityDuree = styled.div`
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+`;
+const ActivityDesc = styled.div`
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 6px;
+`;
+const ActivityPrice = styled.div`
+  font-size: 12px;
+  color: var(--text-secondary);
+  strong { color: #C0392B; font-weight: 700; }
+`;
