@@ -56,10 +56,22 @@ function detecterPays(telephone) {
   return { nom: 'Inconnu', drapeau: '🌍', code: '??' };
 }
 
-// ✅ Formater le sexe
+//  Formater le sexe
 function formatSexe(sexe) {
-  if (sexe === 'M') return { label: 'M.', icon: Mars, color: '#2f6fd6' };
-  if (sexe === 'F') return { label: 'Mme', icon: Venus, color: '#d6336c' };
+  if (!sexe) return { label: 'N/A', icon: User, color: '#6b7280' };
+
+  const s = String(sexe).toLowerCase().trim();
+
+  // Masculin
+  if (s === 'm' || s === 'homme' || s === 'h' || s === 'male' || s === 'man') {
+    return { label: 'Monsieur', icon: Mars, color: '#2f6fd6' };
+  }
+
+  // Féminin
+  if (s === 'f' || s === 'femme' || s === 'female' || s === 'woman' || s === 'madame' || s === 'mme') {
+    return { label: 'Madame', icon: Venus, color: '#d6336c' };
+  }
+
   return { label: 'N/A', icon: User, color: '#6b7280' };
 }
 
