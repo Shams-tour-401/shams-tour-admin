@@ -99,25 +99,25 @@ export default function Layout() {
           width: 44px;
           height: 44px;
           border-radius: 10px;
-          border: 1px solid #dbe5f0;
-          background: #fff;
-          color: #1f4e79;
+          border: 1px solid var(--side-line);
+          background: var(--side-bg);
+          color: var(--side-text);
           font-size: 22px;
           line-height: 1;
           cursor: pointer;
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+          box-shadow: 0 4px 12px rgba(60, 10, 15, 0.25);
           padding: 0;
           align-items: center;
           justify-content: center;
         }
-        .mobile-menu-btn:hover { background: #f4f8fc; }
+        .mobile-menu-btn:hover { background: var(--side-bg-deep); }
 
         /* ----- Overlay ----- */
         .mobile-overlay {
           display: none;
           position: fixed;
           inset: 0;
-          background: rgba(15, 23, 42, 0.45);
+          background: rgba(25, 6, 9, 0.55);
           z-index: 150;
           -webkit-tap-highlight-color: transparent;
         }
@@ -143,7 +143,7 @@ export default function Layout() {
           }
           .sidebar-wrapper.open {
             transform: translateX(0);
-            box-shadow: 4px 0 24px rgba(15, 23, 42, 0.15);
+            box-shadow: 4px 0 24px rgba(60, 10, 15, 0.35);
           }
 
           .main-content {
