@@ -124,8 +124,9 @@ const Aside = styled.aside`
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: var(--bg-surface);
-  border-right: 1px solid var(--border);
+  background: linear-gradient(180deg, var(--side-bg) 0%, var(--side-bg-deep) 100%);
+  color: var(--side-text);
+  border-right: 1px solid var(--side-line);
   font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
   -webkit-font-smoothing: antialiased;
   position: relative;
@@ -141,7 +142,7 @@ const Brand = styled.div`
   align-items: center;
   gap: 12px;
   padding: 20px 18px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--side-line);
   position: relative;
   flex-shrink: 0;
 `;
@@ -151,21 +152,22 @@ const Logo = styled.div`
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
   font-size: 19px; font-weight: 700;
-  color: #fff;
-  background: #1f4e79;
+  color: var(--side-bg);
+  background: #fff;
   border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
 `;
 
 const BrandName = styled.div`
   font-size: 15px; font-weight: 700;
   letter-spacing: 0.02em;
-  color: var(--text-primary);
+  color: var(--side-text);
 `;
 
 const BrandSub = styled.div`
   margin-top: 1px;
   font-size: 12px;
-  color: var(--text-muted);
+  color: var(--side-text-soft);
 `;
 
 const CloseButtonMobile = styled.button`
@@ -176,12 +178,12 @@ const CloseButtonMobile = styled.button`
   transform: translateY(-50%);
   background: transparent;
   border: none;
-  color: var(--text-muted);
+  color: var(--side-text-soft);
   cursor: pointer;
   padding: 6px;
   border-radius: 6px;
 
-  &:hover { color: var(--text-primary); background: var(--bg-soft); }
+  &:hover { color: var(--side-text); background: var(--side-hover); }
 
   @media (max-width: 1024px) {
     display: inline-flex;
@@ -199,35 +201,36 @@ const Nav = styled.nav`
   
   &::-webkit-scrollbar { width: 6px; }
   &::-webkit-scrollbar-track { background: transparent; }
-  &::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-  &::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+  &::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.25); border-radius: 3px; }
+  &::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.4); }
 `;
 
 const NavItem = styled(NavLink)`
   display: flex; align-items: center; gap: 12px;
   padding: 10px 12px;
   font-size: 14px; font-weight: 500;
-  color: var(--text-secondary);
+  color: var(--side-text-soft);
   text-decoration: none;
   border-radius: 10px;
   transition: background-color .15s ease, color .15s ease;
 
-  svg { flex-shrink: 0; color: var(--text-muted); transition: color .15s ease; }
+  svg { flex-shrink: 0; color: var(--side-text-soft); transition: color .15s ease; }
 
-  &:hover { background: var(--bg-soft); color: var(--text-primary); svg { color: var(--text-primary); } }
+  &:hover { background: var(--side-hover); color: var(--side-text); svg { color: var(--side-text); } }
 
   &.active {
-    color: #2f6fd6; font-weight: 600; background: var(--bg-soft);
-    svg { color: #2f6fd6; }
+    color: var(--side-text); font-weight: 700; background: var(--side-active);
+    box-shadow: inset 3px 0 0 #fff;
+    svg { color: var(--side-text); }
   }
 
-  &:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(47,111,214,.3); }
+  &:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(255,255,255,.45); }
 `;
 
 const Footer = styled.div`
   padding: 14px 12px 16px;
-  border-top: 1px solid var(--border);
-  background: var(--bg-soft);
+  border-top: 1px solid var(--side-line);
+  background: rgba(0, 0, 0, 0.18);
   flex-shrink: 0;
 `;
 
@@ -241,9 +244,9 @@ const Avatar = styled.div`
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
   font-size: 13px; font-weight: 700;
-  color: #2f6fd6;
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
+  color: var(--side-bg);
+  background: #fff;
+  border: 2px solid var(--side-line);
   border-radius: 50%;
 `;
 
@@ -251,7 +254,7 @@ const UserText = styled.div`min-width: 0;`;
 
 const UserName = styled.div`
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font-size: 13px; font-weight: 600; color: var(--text-primary);
+  font-size: 13px; font-weight: 600; color: var(--side-text);
 `;
 
 const Role = styled.span`
@@ -259,8 +262,8 @@ const Role = styled.span`
   padding: 1px 8px;
   font-size: 10px; font-weight: 600;
   letter-spacing: .04em; text-transform: uppercase;
-  color: ${({ $admin }) => ($admin ? '#b45309' : 'var(--text-secondary)')};
-  background: ${({ $admin }) => ($admin ? '#fff1e0' : 'var(--bg-surface)')};
+  color: ${({ $admin }) => ($admin ? 'var(--side-bg)' : 'var(--side-text)')};
+  background: ${({ $admin }) => ($admin ? '#fff' : 'var(--side-active)')};
   border-radius: 999px;
 `;
 
@@ -269,13 +272,13 @@ const LogoutButton = styled.button`
   display: flex; align-items: center; justify-content: center; gap: 8px;
   padding: 9px 12px;
   font-family: inherit; font-size: 13px; font-weight: 600;
-  color: var(--text-primary); background: var(--bg-surface);
-  border: 1px solid var(--border); border-radius: 10px;
+  color: var(--side-text); background: var(--side-hover);
+  border: 1px solid var(--side-line); border-radius: 10px;
   cursor: pointer;
   transition: background-color .15s ease, border-color .15s ease, color .15s ease;
 
-  &:hover { color: #b42318; background: #fef3f2; border-color: #fecdca; }
-  &:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(47,111,214,.3); }
+  &:hover { color: var(--side-bg); background: #fff; border-color: #fff; }
+  &:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(255,255,255,.45); }
 `;
 
 /* ---------------------- Styles de la modale ---------------------- */
@@ -381,7 +384,7 @@ const BtnDanger = styled.button`
   align-items: center;
   gap: 6px;
   padding: 10px 18px;
-  background: #C0392B;
+  background: var(--accent);
   color: #fff;
   border: none;
   border-radius: 8px;
@@ -392,6 +395,6 @@ const BtnDanger = styled.button`
   transition: background-color 0.15s ease;
 
   &:hover {
-    background: #a93226;
+    background: var(--accent-hover);
   }
 `;
