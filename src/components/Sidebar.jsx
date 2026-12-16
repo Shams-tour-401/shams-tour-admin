@@ -143,8 +143,8 @@ const Brand = styled.div`
 `;
 
 const Logo = styled.img`
-  width: 40px;
-  height: 40px;
+  width: 56px;
+  height: 56px;
   flex-shrink: 0;
   object-fit: contain;
   background: #fff;
