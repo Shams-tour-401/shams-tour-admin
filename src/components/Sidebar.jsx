@@ -148,8 +148,8 @@ const Logo = styled.img`
   flex-shrink: 0;
   object-fit: contain;
   background: #fff;
-  border-radius: 10px;
-  padding: 4px;
+  border-radius: 12px;
+  padding: 5px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
 `;
 
