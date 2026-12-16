@@ -50,9 +50,10 @@ export default function Sidebar({ closeMenu }) {
     <BrandName>SHAMS TOUR</BrandName>
     <BrandSub>Administration</BrandSub>
   </div>
-  ...
+  <CloseButtonMobile type="button" onClick={closeMenu} aria-label="Fermer le menu">
+    <X size={20} />
+  </CloseButtonMobile>
 </Brand>
-
         <Nav aria-label="Navigation principale">
           {menuFiltre.map(({ path, label, Icon }) => (
             <NavItem key={path} to={path} onClick={closeMenu}>
