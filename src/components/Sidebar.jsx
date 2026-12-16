@@ -213,11 +213,14 @@ const NavItem = styled(NavLink)`
 
   &:hover { background: var(--side-hover); color: var(--side-text); svg { color: var(--side-text); } }
 
-  &.active {
-    color: var(--side-text); font-weight: 700; background: var(--side-active);
-    box-shadow: inset 3px 0 0 #fff;
-    svg { color: var(--side-text); }
-  }
+&.active {
+  color: var(--side-text);
+  font-weight: 700;
+  background: var(--side-active);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.15);
+  svg { color: var(--side-text); }
+}
 
   &:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(255,255,255,.45); }
 `;
