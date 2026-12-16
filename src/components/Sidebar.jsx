@@ -44,20 +44,14 @@ export default function Sidebar({ closeMenu }) {
   return (
     <>
       <Aside>
-        <Brand>
-          <Logo>S</Logo>
-          <div>
-            <BrandName>SHAMS TOUR</BrandName>
-            <BrandSub>Administration</BrandSub>
-          </div>
-          <CloseButtonMobile
-            type="button"
-            onClick={closeMenu}
-            aria-label="Fermer le menu"
-          >
-            <X size={20} />
-          </CloseButtonMobile>
-        </Brand>
+<Brand>
+  <Logo src="/assets/logo.webp" alt="Logo Shams Tour" />
+  <div>
+    <BrandName>SHAMS TOUR</BrandName>
+    <BrandSub>Administration</BrandSub>
+  </div>
+  ...
+</Brand>
 
         <Nav aria-label="Navigation principale">
           {menuFiltre.map(({ path, label, Icon }) => (
@@ -147,14 +141,14 @@ const Brand = styled.div`
   flex-shrink: 0;
 `;
 
-const Logo = styled.div`
-  width: 40px; height: 40px;
-  display: flex; align-items: center; justify-content: center;
+const Logo = styled.img`
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
-  font-size: 19px; font-weight: 700;
-  color: var(--side-bg);
+  object-fit: contain;
   background: #fff;
   border-radius: 10px;
+  padding: 4px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
 `;
 
