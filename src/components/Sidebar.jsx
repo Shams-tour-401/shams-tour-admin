@@ -56,7 +56,7 @@ export default function Sidebar({ closeMenu }) {
         <Nav aria-label="Navigation principale">
           {menuFiltre.map(({ path, label, Icon }) => (
             <NavItem key={path} to={path} onClick={closeMenu}>
-              <Icon size={18} strokeWidth={2} />
+              <Icon size={28} strokeWidth={4} />
               <span>{label}</span>
             </NavItem>
           ))}
