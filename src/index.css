@@ -63,8 +63,8 @@ html, body, #root {
     top: 15px;
     left: 15px;
     z-index: 1100;
-    background-color: #C0392B;
-    color: white;
+    background-color: var(--side-bg);
+    color: #ffffff;
     border: none;
     border-radius: 5px;
     width: 40px;
@@ -106,33 +106,57 @@ html, body, #root {
 
 
 /* =========================================
-   THÈME CLAIR (par défaut)
+   THÈME CLAIR (par défaut) — rouge brique & blanc
    ========================================= */
 :root, body[data-theme="clair"] {
   --bg-body: #FFFFFF;
   --bg-surface: #ffffff;
-  --bg-soft: #f4f8fc;
-  --bg-bloc:#FFFFFF;
-  --text-primary: #1b2a3a;
-  --text-secondary: #3d4f63;
-  --text-muted: #6b7c8f;
-  --border: #dbe5f0;
-  --shadow: rgba(0, 0, 0, 0.05);
+  --bg-soft: #FBF4F4;
+  --bg-bloc: #FFFFFF;
+  --text-primary: #1A1213;
+  --text-secondary: #4A3C3E;
+  --text-muted: #776668;
+  --border: #EADCDC;
+  --shadow: rgba(60, 10, 15, 0.06);
+
+  /* Couleur d'accent (boutons, actions) */
+  --accent: #9B111E;
+  --accent-hover: #7E0E19;
+
+  /* Sidebar : fond rouge brique, texte blanc */
+  --side-bg: #9B111E;
+  --side-bg-deep: #7E0E19;
+  --side-text: #FFFFFF;
+  --side-text-soft: rgba(255, 255, 255, 0.78);
+  --side-line: rgba(255, 255, 255, 0.16);
+  --side-hover: rgba(255, 255, 255, 0.12);
+  --side-active: rgba(255, 255, 255, 0.20);
 }
 
 /* =========================================
-   THÈME SOMBRE
+   THÈME SOMBRE — noir chaud, brique plus profond
    ========================================= */
 body[data-theme="sombre"] {
-  --bg-body: #000000;
-  --bg-surface: #1e293b;
-  --bg-soft: #273449;
-   --bg-bloc: #1e293b;
-  --text-primary: #f1f5f9;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
-  --border: #334155;
-  --shadow: rgba(0, 0, 0, 0.3);
+  --bg-body: #120D0E;
+  --bg-surface: #1E1516;
+  --bg-soft: #2A1D1F;
+  --bg-bloc: #1E1516;
+  --text-primary: #F7F2F2;
+  --text-secondary: #D2C6C7;
+  --text-muted: #A89A9B;
+  --border: #3D2B2E;
+  --shadow: rgba(0, 0, 0, 0.4);
+
+  --accent: #B8283A;
+  --accent-hover: #A02131;
+
+  --side-bg: #4A1119;
+  --side-bg-deep: #360C12;
+  --side-text: #FFFFFF;
+  --side-text-soft: rgba(255, 255, 255, 0.78);
+  --side-line: rgba(255, 255, 255, 0.14);
+  --side-hover: rgba(255, 255, 255, 0.10);
+  --side-active: rgba(255, 255, 255, 0.16);
 }
 
 /* Application globale */
