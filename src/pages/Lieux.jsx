@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { lieuxService } from '../services/lieux';
 import { destinationsService } from '../services/destinations';
+import { useAuth } from '../context/AuthContext';
 
 export default function Lieux() {
   const [lieux, setLieux] = useState([]);
