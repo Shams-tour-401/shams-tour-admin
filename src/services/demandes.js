@@ -49,6 +49,14 @@ export const demandesService = {
     return response.data;
   },
 
+    //  stats des demandes supprimées
+  async getStatsSupprimees() {
+    const response = await api.get('/demandes/stats/supprimees');
+    return response.data;
+  }
+};
+  
+
   //  NOUVELLE MÉTHODE : Supprimer une demande
   async delete(id) {
     const response = await api.delete(`/demandes/${id}`);
