@@ -107,7 +107,7 @@ export default function Dashboard() {
     { label: 'Nouvelles', valeur: stats.demande_recue, couleur: '#2f6fd6', Icon: Bell },
     { label: 'À contacter', valeur: stats.a_contacter, couleur: '#E67E22', Icon: Phone },
     { label: 'Confirmées', valeur: stats.confirmee, couleur: '#27AE60', Icon: CheckCircle2 },
-    { label: 'Supprimées', valeur: stats.supprimee, couleur: '#95A5A6', Icon: Trash2 }
+    { label: 'Supprimées', valeur: stats.supprimee, couleur: '#8B0000', Icon: Trash2 }
   ];
 
   const maxValeur = Math.max(...barres.map(b => b.valeur), 1);
