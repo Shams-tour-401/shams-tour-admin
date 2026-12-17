@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import styled, { keyframes } from 'styled-components';
 import {
   AlertCircle, ClipboardList, Bell, Phone, CheckCircle2,
-  AlertTriangle, Clock, Tag, Route, ListChecks, ChevronRight, Loader2, Inbox
+  AlertTriangle, Clock, Tag, Route, ListChecks, ChevronRight, Loader2, Inbox, Trash2   
 } from 'lucide-react';
 import { demandesService } from '../services/demandes';
 import { alertesService } from '../services/alertes';
@@ -27,7 +27,7 @@ const normaliserAlertes = (data) => {
 };
 
 export default function Dashboard() {
-  const [stats, setStats] = useState({ total: 0, demande_recue: 0, a_contacter: 0, confirmee: 0 });
+  const [stats, setStats] = useState({ total: 0, demande_recue: 0, a_contacter: 0, confirmee: 0,  supprimee: 0 });
   const [dernieresDemandes, setDernieresDemandes] = useState([]);
   const [alertes, setAlertes] = useState(ALERTES_VIDES);
   const [loading, setLoading] = useState(true);
@@ -40,7 +40,7 @@ export default function Dashboard() {
       setLoading(true);
       setErreurs([]);
       const [resDemandes, resAlertes] = await Promise.allSettled([
-        demandesService.getAll(), alertesService.getAll()
+        demandesService.getAll(), alertesService.getAll(), demandesService.getStatsSupprimees() 
       ]);
       const messages = [];
       const decrire = (nom, reason) => {
@@ -55,11 +55,19 @@ export default function Dashboard() {
       if (resAlertes.status === 'fulfilled') {
         setAlertes(normaliserAlertes(resAlertes.value));
       } else { messages.push(decrire('Alertes', resAlertes.reason)); setAlertes(ALERTES_VIDES); }
+          //  Récupérer le total supprimé
+    let totalSupprimees = 0;
+    if (resSupprimees.status === 'fulfilled') {
+      totalSupprimees = Number(resSupprimees.value?.total) || 0;
+    } else {
+      messages.push(decrire('Stats suppressions', resSupprimees.reason));
+    }
       setStats({
         total: demandes.length,
         demande_recue: demandes.filter(d => d.statut === 'demande_recue').length,
         a_contacter: demandes.filter(d => d.statut === 'a_contacter').length,
-        confirmee: demandes.filter(d => d.statut === 'confirmee').length
+        confirmee: demandes.filter(d => d.statut === 'confirmee').length,
+         supprimee: totalSupprimees  
       });
       setDernieresDemandes(demandes.slice(0, 5));
       setErreurs(messages);
@@ -70,12 +78,13 @@ export default function Dashboard() {
 
   if (loading) return <Loading><Spinner size={18} />Chargement...</Loading>;
 
-  // ✅ DONNÉES DU DIAGRAMME EN BANDES
+  //  DONNÉES DU DIAGRAMME EN BANDES
   const barres = [
     { label: 'Total demandes', valeur: stats.total, couleur: '#4b5d70', Icon: ClipboardList },
     { label: 'Nouvelles', valeur: stats.demande_recue, couleur: '#2f6fd6', Icon: Bell },
     { label: 'À contacter', valeur: stats.a_contacter, couleur: '#E67E22', Icon: Phone },
-    { label: 'Confirmées', valeur: stats.confirmee, couleur: '#27AE60', Icon: CheckCircle2 }
+    { label: 'Confirmées', valeur: stats.confirmee, couleur: '#27AE60', Icon: CheckCircle2 },
+    { label: 'Supprimées',      valeur: stats.supprimee,     couleur: '#95A5A6', Icon: Trash2 } 
   ];
 
   const maxValeur = Math.max(...barres.map(b => b.valeur), 1);
