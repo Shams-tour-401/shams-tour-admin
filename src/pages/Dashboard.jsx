@@ -35,46 +35,63 @@ export default function Dashboard() {
 
   useEffect(() => { chargerDonnees(); }, []);
 
-  const chargerDonnees = async () => {
-    try {
-      setLoading(true);
-      setErreurs([]);
-      const [resDemandes, resAlertes] = await Promise.allSettled([
-        demandesService.getAll(), alertesService.getAll(), demandesService.getStatsSupprimees() 
-      ]);
-      const messages = [];
-      const decrire = (nom, reason) => {
-        const status = reason?.response?.status;
-        const detail = reason?.response?.data?.error || reason?.message || 'erreur inconnue';
-        return `${nom} : ${status ? `HTTP ${status} — ` : ''}${detail}`;
-      };
-      let demandes = [];
-      if (resDemandes.status === 'fulfilled') {
-        demandes = Array.isArray(resDemandes.value) ? resDemandes.value : [];
-      } else { messages.push(decrire('Demandes', resDemandes.reason)); }
-      if (resAlertes.status === 'fulfilled') {
-        setAlertes(normaliserAlertes(resAlertes.value));
-      } else { messages.push(decrire('Alertes', resAlertes.reason)); setAlertes(ALERTES_VIDES); }
-          //  Récupérer le total supprimé
+const chargerDonnees = async () => {
+  try {
+    setLoading(true);
+    setErreurs([]);
+
+    // ✅ 3 variables pour 3 promesses
+    const [resDemandes, resAlertes, resSupprimees] = await Promise.allSettled([
+      demandesService.getAll(),
+      alertesService.getAll(),
+      demandesService.getStatsSupprimees()
+    ]);
+
+    const messages = [];
+    const decrire = (nom, reason) => {
+      const status = reason?.response?.status;
+      const detail = reason?.response?.data?.error || reason?.message || 'erreur inconnue';
+      return `${nom} : ${status ? `HTTP ${status} — ` : ''}${detail}`;
+    };
+
+    let demandes = [];
+    if (resDemandes.status === 'fulfilled') {
+      demandes = Array.isArray(resDemandes.value) ? resDemandes.value : [];
+    } else {
+      messages.push(decrire('Demandes', resDemandes.reason));
+    }
+
+    if (resAlertes.status === 'fulfilled') {
+      setAlertes(normaliserAlertes(resAlertes.value));
+    } else {
+      messages.push(decrire('Alertes', resAlertes.reason));
+      setAlertes(ALERTES_VIDES);
+    }
+
+    // ✅ Récupérer le total supprimé
     let totalSupprimees = 0;
     if (resSupprimees.status === 'fulfilled') {
       totalSupprimees = Number(resSupprimees.value?.total) || 0;
     } else {
       messages.push(decrire('Stats suppressions', resSupprimees.reason));
     }
-      setStats({
-        total: demandes.length,
-        demande_recue: demandes.filter(d => d.statut === 'demande_recue').length,
-        a_contacter: demandes.filter(d => d.statut === 'a_contacter').length,
-        confirmee: demandes.filter(d => d.statut === 'confirmee').length,
-         supprimee: totalSupprimees  
-      });
-      setDernieresDemandes(demandes.slice(0, 5));
-      setErreurs(messages);
-    } catch (error) {
-      setErreurs([error?.message || 'Erreur de chargement']);
-    } finally { setLoading(false); }
-  };
+
+    setStats({
+      total: demandes.length,
+      demande_recue: demandes.filter(d => d.statut === 'demande_recue').length,
+      a_contacter: demandes.filter(d => d.statut === 'a_contacter').length,
+      confirmee: demandes.filter(d => d.statut === 'confirmee').length,
+      supprimee: totalSupprimees
+    });
+
+    setDernieresDemandes(demandes.slice(0, 5));
+    setErreurs(messages);
+  } catch (error) {
+    setErreurs([error?.message || 'Erreur de chargement']);
+  } finally {
+    setLoading(false);
+  }
+};
 
   if (loading) return <Loading><Spinner size={18} />Chargement...</Loading>;
 
