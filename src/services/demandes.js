@@ -50,7 +50,7 @@ export const demandesService = {
   },
 
     //  stats des demandes supprimées
-  async getStatsSupprimees() {
+ async getStatsSupprimees() {
     const response = await api.get('/demandes/stats/supprimees');
     return response.data;
   }
@@ -58,7 +58,7 @@ export const demandesService = {
   
 
   //  NOUVELLE MÉTHODE : Supprimer une demande
-  async delete(id) {
+  async supprimer(id) {
     const response = await api.delete(`/demandes/${id}`);
     return response.data;
   }
