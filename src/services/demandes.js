@@ -40,12 +40,18 @@ export const demandesService = {
     return response.data;
   },
 
-  // ✅ NOUVELLE MÉTHODE : Enregistrer un appel
+  //  Enregistrer un appel
   async enregistrerAppel(id, resultat, resume = '') {
     const response = await api.post(
       `/demandes/${id}/appels`,
       { resultat, resume }
     );
+    return response.data;
+  },
+
+  //  NOUVELLE MÉTHODE : Supprimer une demande
+  async delete(id) {
+    const response = await api.delete(`/demandes/${id}`);
     return response.data;
   }
 };
