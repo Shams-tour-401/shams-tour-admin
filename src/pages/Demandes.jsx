@@ -108,7 +108,7 @@ export default function Demandes() {
     try {
       setSuppressionEnCours(true);
       setErreurSuppression('');
-      await demandesService.delete(modalSuppression.id);
+      await demandesService.supprimer(modalSuppression.id);
 
       // Retirer la demande de la liste locale
       setDemandes((prev) => prev.filter((d) => d.id !== modalSuppression.id));
