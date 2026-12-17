@@ -112,37 +112,35 @@ const chargerDonnees = async () => {
         <ErrorBanner role="alert"><AlertCircle size={18} /><ErrorText><strong>Certaines données n'ont pas pu être chargées.</strong><ul>{erreurs.map((m) => <li key={m}>{m}</li>)}</ul></ErrorText><RetryButton type="button" onClick={chargerDonnees}>Réessayer</RetryButton></ErrorBanner>
       )}
 
-      {/* ✅ DIAGRAMME EN BANDES */}
-      <ChartCard>
-        <ChartTitle>Répartition des demandes</ChartTitle>
-        <ChartBars>
-          {barres.map((b) => {
-            const pourcentage = (b.valeur / maxValeur) * 100;
-            const Icon = b.Icon;
-            return (
-              <BarRow key={b.label}>
-                <BarLabel>
-                  <BarIcon style={{ backgroundColor: b.couleur }}>
-                    <Icon size={14} />
-                  </BarIcon>
-                  <span>{b.label}</span>
-                </BarLabel>
-                <BarTrack>
-                  <BarFill
-                    style={{
-                      width: `${Math.max(pourcentage, 2)}%`,
-                      backgroundColor: b.couleur
-                    }}
-                  >
-                    <span>{b.valeur}</span>
-                  </BarFill>
-                </BarTrack>
-              </BarRow>
-            );
-          })}
-        </ChartBars>
-      </ChartCard>
-
+{/*  DIAGRAMME EN BARRES VERTICALES */}
+<ChartCard>
+  <ChartTitle>Répartition des demandes</ChartTitle>
+  <ChartColumns>
+    {barres.map((b) => {
+      const pourcentage = (b.valeur / maxValeur) * 100;
+      const Icon = b.Icon;
+      return (
+        <ChartColumn key={b.label}>
+          <ChartValue>{b.valeur}</ChartValue>
+          <ChartBarWrapper>
+            <ChartBar
+              style={{
+                height: `${Math.max(pourcentage, 4)}%`,
+                backgroundColor: b.couleur
+              }}
+            />
+          </ChartBarWrapper>
+          <ChartLabel>
+            <ChartIcon style={{ backgroundColor: b.couleur }}>
+              <Icon size={14} />
+            </ChartIcon>
+            <span>{b.label}</span>
+          </ChartLabel>
+        </ChartColumn>
+      );
+    })}
+  </ChartColumns>
+</ChartCard>
       {alertes.total > 0 && (
         <AlertesSection>
           <AlertesTitre><AlertTriangle size={18} />À traiter<AlertesTotal>{alertes.total}</AlertesTotal></AlertesTitre>
@@ -240,6 +238,93 @@ const Loading = styled.div`display: flex; align-items: center; justify-content: 
 const Spinner = styled(Loader2)`animation: ${spin} 0.8s linear infinite;`;
 
 /* ✅ STYLES DU DIAGRAMME EN BANDES */
+/* ---------------------- Styles ---------------------- */
+
+const TONES = {
+  neutral: { fg: '#4b5d70', bg: '#eef2f6' },
+  blue: { fg: '#1d5fbf', bg: '#e6f0ff' },
+  green: { fg: '#0f7a3d', bg: '#e3f8ea' },
+  amber: { fg: '#b45309', bg: '#fff1e0' },
+  yellow: { fg: '#a16207', bg: '#fef7d6' },
+  red: { fg: '#c0182b', bg: '#ffe8ea' },
+  violet: { fg: '#7a1fc4', bg: '#f3e8ff' }
+};
+const toneFg = ({ $tone }) => (TONES[$tone] || TONES.neutral).fg;
+const toneBg = ({ $tone }) => (TONES[$tone] || TONES.neutral).bg;
+
+const spin = keyframes`to { transform: rotate(360deg); }`;
+const growUp = keyframes`
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+`;
+
+/* ---------- Base ---------- */
+const Page = styled.div`
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  &, & *, & *::before, & *::after { box-sizing: border-box; }
+  a { text-decoration: none; }
+`;
+
+const ErrorBanner = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  color: #b42318;
+  background: #fef3f2;
+  border: 1px solid #fecdca;
+  border-radius: 12px;
+  svg { flex-shrink: 0; margin-top: 2px; }
+`;
+
+const ErrorText = styled.div`
+  flex: 1 1 240px;
+  min-width: 0;
+  font-size: 14px;
+  ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    font-size: 13px;
+    word-break: break-word;
+  }
+`;
+
+const RetryButton = styled.button`
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: #2f6fd6;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  &:hover { background: #2760bf; }
+`;
+
+const Loading = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 64px 16px;
+  font-size: 14px;
+  color: var(--text-muted);
+`;
+
+const Spinner = styled(Loader2)`
+  animation: ${spin} 0.8s linear infinite;
+`;
+
+/* ---------- STYLES ---------- */
 const ChartCard = styled.section`
   background: var(--bg-surface);
   border: none;
@@ -249,44 +334,93 @@ const ChartCard = styled.section`
   width: 100%;
   transition: background-color 0.3s ease;
 `;
+
 const ChartTitle = styled.h2`
-  margin: 0 0 20px;
+  margin: 0 0 24px;
   font-size: 16px;
   font-weight: 600;
   color: var(--text-primary);
 `;
-const ChartBars = styled.div`
+
+const ChartColumns = styled.div`
+  display: flex;
+  align-items: flex-end;         /* Les colonnes s'alignent en bas */
+  justify-content: space-around;
+  gap: 16px;
+  height: 260px;                 /* Hauteur fixe = échelle verticale */
+  padding: 0 8px;
+  overflow-x: auto;              /* Scroll si beaucoup de barres */
+  scrollbar-width: thin;
+
+  @media (max-width: 640px) {
+    height: 220px;
+    gap: 8px;
+    justify-content: flex-start;
+  }
+`;
+
+const ChartColumn = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  align-items: center;
+  flex: 1 0 80px;                /* Largeur mini 80px, peut grandir */
+  min-width: 80px;
+  height: 100%;
 `;
 
-const BarRow = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 16px;
+const ChartValue = styled.span`
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+  font-variant-numeric: tabular-nums;
 
   @media (max-width: 640px) {
-    flex-direction: column;
-    align-items: stretch; /* Étire pour que la barre prenne toute la largeur */
-    gap: 8px;
+    font-size: 12px;
   }
 `;
-const BarLabel = styled.div`
+
+const ChartBarWrapper = styled.div`
+  flex: 1;
+  width: 100%;
   display: flex;
+  align-items: flex-end;         /* La barre grandit depuis le bas */
+  justify-content: center;
+`;
+
+const ChartBar = styled.div`
+  width: 60%;
+  max-width: 64px;
+  min-width: 28px;
+  border-radius: 8px 8px 0 0;    /* Coins arrondis uniquement en haut */
+  transform-origin: bottom;
+  animation: ${growUp} 0.6s ease-out;
+  transition: height 0.8s ease;
+`;
+
+const ChartLabel = styled.div`
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  min-width: 180px;
-  font-size: 14px;
+  gap: 6px;
+  margin-top: 12px;
+  text-align: center;
+  font-size: 12px;
   font-weight: 500;
   color: var(--text-secondary);
+  min-height: 48px;
 
   @media (max-width: 640px) {
-    min-width: auto;
-    font-size: 13px; /* Texte un peu plus petit */
+    font-size: 11px;
+  }
+
+  span {
+    line-height: 1.2;
+    word-break: break-word;
   }
 `;
-const BarIcon = styled.span`
+
+const ChartIcon = styled.span`
   width: 26px;
   height: 26px;
   display: inline-flex;
@@ -296,47 +430,13 @@ const BarIcon = styled.span`
   color: #fff;
   flex-shrink: 0;
 `;
-const BarTrack = styled.div`
-  flex: 1;
-  height: 32px;
-  background: var(--bg-soft);
-  border-radius: 8px;
-  overflow: hidden;
-  position: relative;
-  width: 100%; /* ✅ Force la largeur complète sur mobile */
 
-  @media (max-width: 640px) {
-    height: 28px; /* Un peu plus fin sur mobile */
-  }
-`;
-const BarFill = styled.div`
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 0 12px;
-  border-radius: 8px;
-  transition: width 0.8s ease;
-  min-width: 40px;
-  
-  @media (max-width: 640px) {
-    min-width: 32px;
-    padding: 0 8px;
-    font-size: 11px;
-  }
-
-  span {
-    color: #fff;
-    font-size: 13px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    @media (max-width: 640px) {
-      font-size: 11px;
-    }
-  }
+/* ---------- Alertes ---------- */
+const AlertesSection = styled.section`
+  margin-bottom: 24px;
+  width: 100%;
 `;
 
-const AlertesSection = styled.section`margin-bottom: 24px; width: 100%;`;
 const AlertesTitre = styled.div`
   display: flex;
   align-items: center;
@@ -344,7 +444,6 @@ const AlertesTitre = styled.div`
   margin: 0 0 16px;
   padding: 14px 18px;
   background: var(--bg-surface);
-
   font-size: 16px;
   font-weight: 600;
   color: var(--text-primary);
@@ -355,27 +454,217 @@ const AlertesTitre = styled.div`
     flex-shrink: 0;
   }
 `;
-const AlertesTotal = styled.span`padding: 1px 8px; font-size: 11px; font-weight: 700; color: #fff; background: #e5283c; border-radius: 999px;`;
-const AlertesGrid = styled.div`display: grid; grid-template-columns: 1fr; gap: 16px; width: 100%; @media (min-width: 768px) { grid-template-columns: repeat(2, 1fr); }`;
-const AlerteBox = styled.div`padding: 16px; background: var(--bg-soft); border: none; border-radius: 12px;`;
-const AlerteHeader = styled.div`display: flex; align-items: center; gap: 10px;`;
-const AlerteIcone = styled.span`width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: ${toneFg}; background: ${toneBg}; border-radius: 8px;`;
-const AlerteNom = styled.strong`font-size: 15px; font-weight: 600; color: var(--text-primary);`;
-const AlerteCount = styled.span`margin-left: auto; min-width: 24px; padding: 2px 8px; font-size: 11px; font-weight: 700; text-align: center; color: ${toneFg}; background: ${toneBg}; border-radius: 999px; font-variant-numeric: tabular-nums;`;
-const AlerteDesc = styled.p`margin: 8px 0 10px; font-size: 12px; color: var(--text-muted);`;
-const AlerteListe = styled.ul`list-style: none; margin: 0; padding: 0; font-size: 13px;`;
-const AlerteItem = styled.li`display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border);`;
-const AlerteLink = styled(Link)`min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; color: var(--text-primary); transition: color 0.15s ease; &:hover { color: #2f6fd6; }`;
-const AlerteMeta = styled.small`flex-shrink: 0; font-size: 12px; color: var(--text-muted);`;
-const Section = styled.section`background: var(--bg-surface); border: none; border-radius: 12px; overflow: hidden; width: 100%;`;
-const SectionHeader = styled.div`display: flex; align-items: center; justify-content: space-between; padding: 16px; @media (min-width: 640px) { padding: 16px 20px; }`;
-const SectionTitle = styled.h2`margin: 0; font-size: 16px; font-weight: 600; color: var(--text-primary);`;
-const VoirTout = styled(Link)`display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 500; color: #2f6fd6; transition: gap 0.15s ease, color 0.15s ease; &:hover { gap: 5px; color: #2760bf; }`;
-const Empty = styled.div`display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 48px 16px; color: #9db0c4; p { margin: 0; font-size: 14px; color: var(--text-muted); }`;
-const TableWrapper = styled.div`overflow-x: auto; -webkit-overflow-scrolling: touch;`;
-const Table = styled.table`width: 100%; min-width: 640px; border-collapse: collapse;`;
-const Th = styled.th`padding: 10px 16px; text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); background: var(--bg-soft); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); white-space: nowrap; @media (min-width: 640px) { &:first-child { padding-left: 20px; } }`;
-const Tr = styled.tr`border-bottom: 1px solid var(--border); transition: background-color 0.12s ease; &:last-child { border-bottom: none; } &:hover { background: var(--bg-soft); }`;
-const Td = styled.td`padding: 14px 16px; font-size: 14px; font-weight: ${({ $strong }) => ($strong ? 600 : 400)}; color: ${({ $muted, $strong }) => $muted ? 'var(--text-muted)' : $strong ? 'var(--text-primary)' : 'var(--text-secondary)'}; white-space: nowrap; @media (min-width: 640px) { &:first-child { padding-left: 20px; } }`;
-const RefLink = styled(Link)`font-weight: 600; color: #1f4e79; font-variant-numeric: tabular-nums; transition: color 0.15s ease; &:hover { color: #2f6fd6; }`;
-const Badge = styled.span`display: inline-block; padding: 3px 10px; font-size: 12px; font-weight: 500; color: ${toneFg}; background: ${toneBg}; border-radius: 999px;`;
+
+const AlertesTotal = styled.span`
+  padding: 1px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  background: #e5283c;
+  border-radius: 999px;
+`;
+
+const AlertesGrid = styled.div`
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  width: 100%;
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+`;
+
+const AlerteBox = styled.div`
+  padding: 16px;
+  background: var(--bg-soft);
+  border: none;
+  border-radius: 12px;
+`;
+
+const AlerteHeader = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+`;
+
+const AlerteIcone = styled.span`
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: ${toneFg};
+  background: ${toneBg};
+  border-radius: 8px;
+`;
+
+const AlerteNom = styled.strong`
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+`;
+
+const AlerteCount = styled.span`
+  margin-left: auto;
+  min-width: 24px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  color: ${toneFg};
+  background: ${toneBg};
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+`;
+
+const AlerteDesc = styled.p`
+  margin: 8px 0 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+`;
+
+const AlerteListe = styled.ul`
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+`;
+
+const AlerteItem = styled.li`
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+`;
+
+const AlerteLink = styled(Link)`
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--text-primary);
+  transition: color 0.15s ease;
+  &:hover { color: #2f6fd6; }
+`;
+
+const AlerteMeta = styled.small`
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+`;
+
+/* ---------- Section Dernières demandes ---------- */
+const Section = styled.section`
+  background: var(--bg-surface);
+  border: none;
+  border-radius: 12px;
+  overflow: hidden;
+  width: 100%;
+`;
+
+const SectionHeader = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  @media (min-width: 640px) {
+    padding: 16px 20px;
+  }
+`;
+
+const SectionTitle = styled.h2`
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+`;
+
+const VoirTout = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #2f6fd6;
+  transition: gap 0.15s ease, color 0.15s ease;
+  &:hover { gap: 5px; color: #2760bf; }
+`;
+
+const Empty = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  color: #9db0c4;
+  p { margin: 0; font-size: 14px; color: var(--text-muted); }
+`;
+
+const TableWrapper = styled.div`
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+`;
+
+const Table = styled.table`
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+`;
+
+const Th = styled.th`
+  padding: 10px 16px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: var(--bg-soft);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  @media (min-width: 640px) {
+    &:first-child { padding-left: 20px; }
+  }
+`;
+
+const Tr = styled.tr`
+  border-bottom: 1px solid var(--border);
+  transition: background-color 0.12s ease;
+  &:last-child { border-bottom: none; }
+  &:hover { background: var(--bg-soft); }
+`;
+
+const Td = styled.td`
+  padding: 14px 16px;
+  font-size: 14px;
+  font-weight: ${({ $strong }) => ($strong ? 600 : 400)};
+  color: ${({ $muted, $strong }) =>
+    $muted ? 'var(--text-muted)' : $strong ? 'var(--text-primary)' : 'var(--text-secondary)'};
+  white-space: nowrap;
+  @media (min-width: 640px) {
+    &:first-child { padding-left: 20px; }
+  }
+`;
+
+const RefLink = styled(Link)`
+  font-weight: 600;
+  color: #1f4e79;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.15s ease;
+  &:hover { color: #2f6fd6; }
+`;
+
+const Badge = styled.span`
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: ${toneFg};
+  background: ${toneBg};
+  border-radius: 999px;
+`;
