@@ -220,7 +220,7 @@ const TONES = {
   violet: { fg: '#7a1fc4', bg: '#f3e8ff' }
 };
 const toneFg = ({ $tone }) => (TONES[$tone] || TONES.neutral).fg;
-const toneBg = ({ $tone }) => (TONES[$tone] || TONES.neutral).bg;
+
 
 const spin = keyframes`to { transform: rotate(360deg); }`;
 
@@ -237,7 +237,7 @@ const RetryButton = styled.button`padding: 8px 14px; font-family: inherit; font-
 const Loading = styled.div`display: flex; align-items: center; justify-content: center; gap: 8px; padding: 64px 16px; font-size: 14px; color: var(--text-muted);`;
 const Spinner = styled(Loader2)`animation: ${spin} 0.8s linear infinite;`;
 
-/* ✅ STYLES DU DIAGRAMME EN BANDES */
+
 /* ---------------------- Styles ---------------------- */
 
 const TONES = {
