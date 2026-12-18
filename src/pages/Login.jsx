@@ -34,15 +34,16 @@ export default function Login() {
     <Container>
       <Card>
         <Brand>
-          <Logo>S</Logo>
-          <div>
-            <BrandName>SHAMS TOUR</BrandName>
-            <BrandSub>Administration</BrandSub>
-          </div>
-          <StatusPill>
-            <Dot /> En ligne
-          </StatusPill>
-        </Brand>
+<Brand>
+  <Logo src="/assets/logo.webp" alt="Logo Shams Tour" />
+  <div>
+    <BrandName>AUTHENTIFICATION</BrandName>
+    <BrandSub>Shams Tour</BrandSub>
+  </div>
+  <StatusPill>
+    <Dot /> En ligne
+  </StatusPill>
+</Brand>
 
         <Form onSubmit={handleSubmit}>
           <FormTitle>Connexion</FormTitle>
@@ -207,31 +208,27 @@ const Brand = styled.div`
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 20px 24px;
+  padding: 16px 24px; 
   border-bottom: 1px solid rgba(255, 255, 255, 0.18);
 
   @media (min-width: 480px) {
-    padding: 22px 32px;
+     padding: 18px 32px;   
   }
 `;
 
-const Logo = styled.div`
-  width: 48px;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+const Logo = styled.img`
+  width: 64px;                /* ✅ augmenté (avant 48px) */
+  height: 64px;
   flex-shrink: 0;
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--brand);                    /* texte rouge sur fond blanc */
+  object-fit: contain;
   background: #fff;
   border: 3px solid rgba(255, 255, 255, 0.5);
   border-radius: 50%;
+  padding: 6px;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 4px 10px rgba(0, 0, 0, 0.15);
 `;
 
-/* ✅ Textes de la marque en clair (car fond rouge) */
+/*  Textes de la marque en clair  */
 const BrandName = styled.div`
   font-size: 17px;
   font-weight: 700;
@@ -398,17 +395,18 @@ const Toggle = styled.button`
   }
 `;
 
-/* ✅ Bouton de soumission : fond blanc, texte rouge */
+/*  Bouton de soumission : fond blanc, texte rouge */
 const SubmitButton = styled.button`
-  width: 100%;
+  width: 50%;
   height: 50px;
+  margin: 8px auto 0;  
   margin-top: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   font-family: inherit;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--brand);
   background: #fff;
@@ -446,7 +444,7 @@ const Spinner = styled(Loader2)`
   }
 `;
 
-/* ✅ Hint adapté : fond blanc translucide, texte rouge */
+/*  Hint adapté : fond blanc translucide, texte rouge */
 const Hint = styled.p`
   margin: 20px 0 0;
   padding: 10px 14px;
