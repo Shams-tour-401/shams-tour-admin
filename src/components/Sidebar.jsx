@@ -1,12 +1,26 @@
 // src/components/Sidebar.jsx
 import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import styled from 'styled-components';
+import styled, { keyframes } from 'styled-components';
 import {
   LayoutDashboard, ClipboardList, Target, Map, Banknote,
-  Users, MapPin, MapPinned, UserCog, Bus, LogOut, X, Settings 
+  Users, MapPin, MapPinned, UserCog, Bus, X, Settings, Power 
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+//  Keyframes externalisées (déclarées une seule fois)
+const fadeIn = keyframes`
+  from { opacity: 0; }
+  to   { opacity: 1; }
+`;
+
+const slideUp = keyframes`
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+`;
+
+const spinDashed = keyframes`
+  to { transform: rotate(360deg); }
+`;
 
 export default function Sidebar({ closeMenu }) {
   const { user, logout } = useAuth();
@@ -63,51 +77,46 @@ export default function Sidebar({ closeMenu }) {
           ))}
         </Nav>
 
-        <Footer>
-          <UserBox>
-            <Avatar>{initiales}</Avatar>
-            <UserText>
-              <UserName>{user?.nom_complet}</UserName>
-              <Role $admin={estAdmin}>{user?.role}</Role>
-            </UserText>
-          </UserBox>
-          {/*  OUVRE LA MODALE AU LIEU DE DÉCONNECTER DIRECTEMENT */}
-          <LogoutButton type="button" onClick={() => setModalDeconnexion(true)}>
-            <LogOut size={16} />
-            Déconnexion
-          </LogoutButton>
-        </Footer>
+<Footer>
+  <PowerButton
+    type="button"
+    onClick={() => setModalDeconnexion(true)}
+    title="Déconnexion"
+    aria-label="Déconnexion"
+  >
+    <PowerIcon size={18} strokeWidth={2.5} />
+  </PowerButton>
+</Footer>
       </Aside>
 
       {/*  MODALE DE CONFIRMATION */}
-      {modalDeconnexion && (
-        <ModalOverlay onClick={() => setModalDeconnexion(false)}>
-          <ModalBox onClick={(e) => e.stopPropagation()}>
-            <ModalHeader>
-              <ModalTitle>
-                <LogOut size={20} />
-                DECONNEXION
-              </ModalTitle>
-              <ModalClose onClick={() => setModalDeconnexion(false)}>
-                <X size={18} />
-              </ModalClose>
-            </ModalHeader>
-            <ModalBody>
-              <p>Voulez-vous vraiment vous déconnecter ?</p>
-              
-            </ModalBody>
-            <ModalFooter>
-              <BtnSecondary onClick={() => setModalDeconnexion(false)}>
-                NON
-              </BtnSecondary>
-              <BtnDanger onClick={confirmerDeconnexion}>  
-                <LogOut size={16} />
-                OUI
-              </BtnDanger>
-            </ModalFooter>
-          </ModalBox>
-        </ModalOverlay>
-      )}
+{modalDeconnexion && (
+  <ModalOverlay onClick={() => setModalDeconnexion(false)}>
+    <ModalBox onClick={(e) => e.stopPropagation()}>
+      <ModalContent>
+        <ModalIconWrap>
+          <PowerIcon size={28} strokeWidth={2.5} />
+        </ModalIconWrap>
+
+        <ModalTitle>Déconnexion</ModalTitle>
+        <ModalMessage>
+          Vous êtes sur le point de quitter votre session.
+          <br />
+          Voulez-vous continuer ?
+        </ModalMessage>
+
+        <ModalActions>
+          <BtnSecondary onClick={() => setModalDeconnexion(false)}>
+            Rester connecté
+          </BtnSecondary>
+          <BtnDanger onClick={confirmerDeconnexion}>
+            Se déconnecter
+          </BtnDanger>
+        </ModalActions>
+      </ModalContent>
+    </ModalBox>
+  </ModalOverlay>
+)}
     </>
   );
 }
@@ -255,61 +264,34 @@ const UserName = styled.div`
   font-size: 13px; font-weight: 600; color: var(--side-text);
 `;
 
-const Role = styled.span`
-  display: inline-block; margin-top: 3px;
-  padding: 1px 8px;
-  font-size: 10px; font-weight: 600;
-  letter-spacing: .04em; text-transform: uppercase;
-  color: ${({ $admin }) => ($admin ? 'var(--side-bg)' : 'var(--side-text)')};
-  background: ${({ $admin }) => ($admin ? '#fff' : 'var(--side-active)')};
-  border-radius: 999px;
-`;
-
-const LogoutButton = styled.button`
-  width: 100%;
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  padding: 9px 12px;
-  font-family: inherit; font-size: 13px; font-weight: 600;
-  color: var(--side-text); background: var(--side-hover);
-  border: 1px solid var(--side-line); border-radius: 10px;
-  cursor: pointer;
-  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
-
-  &:hover { color: var(--side-bg); background: #fff; border-color: #fff; }
-  &:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(255,255,255,.45); }
-`;
-
 /* ---------------------- Styles de la modale ---------------------- */
 
 const ModalOverlay = styled.div`
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 9999;
   padding: 20px;
+  animation: ${fadeIn} 0.2s ease-out;
 `;
 
 const ModalBox = styled.div`
   background: var(--bg-surface);
-  border-radius: 12px;
+  border-radius: 20px;
   width: 100%;
-  max-width: 420px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
-  border: 1px solid var(--border);
+  max-width: 400px;
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.35),
+    0 0 0 1px rgba(255, 255, 255, 0.05);
+  animation: ${slideUp} 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
 `;
 
-const ModalHeader = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18px 20px;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg-soft);
-`;
 
 const ModalTitle = styled.h3`
   display: flex;
@@ -321,44 +303,11 @@ const ModalTitle = styled.h3`
   color: var(--text-primary);
 `;
 
-const ModalClose = styled.button`
-  background: transparent;
-  border: none;
-  color: var(--text-muted);
-  cursor: pointer;
-  padding: 4px;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 
-  &:hover {
-    background: var(--border);
-    color: var(--text-primary);
-  }
-`;
 
-const ModalBody = styled.div`
-  padding: 20px;
-  font-size: 14px;
-  color: var(--text-primary);
-  line-height: 1.6;
 
-  p { margin: 0 0 8px; }
-  p.small {
-    font-size: 13px;
-    color: var(--text-muted);
-  }
-`;
 
-const ModalFooter = styled.div`
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  padding: 16px 20px;
-  background: var(--bg-soft);
-  border-top: 1px solid var(--border);
-`;
+
 
 const BtnSecondary = styled.button`
   padding: 10px 18px;
@@ -374,6 +323,240 @@ const BtnSecondary = styled.button`
 
   &:hover {
     background: var(--bg-soft);
+  }
+`;
+
+/* ---------- Footer avec bouton power ---------- */
+const Footer = styled.div`
+  padding: 14px 12px 16px;
+  border-top: 1px solid var(--side-line);
+  background: rgba(0, 0, 0, 0.18);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+`;
+
+const UserBox = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 0 4px;
+`;
+
+const Avatar = styled.div`
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--side-bg);
+  background: #fff;
+  border: 2px solid var(--side-line);
+  border-radius: 50%;
+`;
+
+const UserText = styled.div`
+  min-width: 0;
+  flex: 1;
+`;
+
+const UserName = styled.div`
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--side-text);
+`;
+
+/* ✅ Bouton power circulaire */
+const PowerButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--side-text-soft);
+  border: 1px solid var(--side-line);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #fff;
+    transform: rotate(15deg) scale(1.05);
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+  }
+
+  &:active {
+    transform: rotate(15deg) scale(0.95);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.4);
+  }
+`;
+
+const PowerIcon = styled(Power)``;
+
+/* ---------- Modale moderne ---------- */
+const ModalOverlay = styled.div`
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 20px;
+  animation: fadeIn 0.2s ease-out;
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+`;
+
+const ModalBox = styled.div`
+  background: var(--bg-surface);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.35),
+    0 0 0 1px rgba(255, 255, 255, 0.05);
+  animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+`;
+
+const ModalContent = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 32px 28px 24px;
+`;
+
+const ModalIconWrap = styled.div`
+  width: 68px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  color: #dc2626;
+  background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+  border-radius: 50%;
+  box-shadow: 0 8px 20px rgba(220, 38, 38, 0.2);
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 2px dashed rgba(220, 38, 38, 0.25);
+    animation: ${spinDashed} 8s linear infinite;
+  }
+`;
+
+const ModalTitle = styled.h3`
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+`;
+
+const ModalMessage = styled.p`
+  margin: 0 0 24px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  max-width: 300px;
+`;
+
+const ModalActions = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+`;
+
+const BtnSecondary = styled.button`
+  padding: 12px 18px;
+  width: 100%;
+  background: var(--bg-soft);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &:hover {
+    background: var(--bg-surface);
+    border-color: var(--text-muted);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+  }
+`;
+
+const BtnDanger = styled.button`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 18px;
+  width: 100%;
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+
+  &:hover {
+    background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(220, 38, 38, 0.4);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.4);
   }
 `;
 
