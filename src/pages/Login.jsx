@@ -30,99 +30,97 @@ export default function Login() {
     }
   };
 
-  return (
-    <Container>
-      <Card>
-        <Brand>
-<Brand>
-  <Logo src="/assets/logo.webp" alt="Logo Shams Tour" />
-  <div>
-    <BrandName>AUTHENTIFICATION</BrandName>
-    <BrandSub>Shams Tour</BrandSub>
-  </div>
-  <StatusPill>
-    <Dot /> En ligne
-  </StatusPill>
-</Brand>
+return (
+  <Container>
+    <Card>
+      <Brand>
+        <Logo src="/assets/logo.webp" alt="Logo Shams Tour" />
+        <div>
+          <BrandName>SHAMS TOUR</BrandName>
+          <BrandSub>Administration</BrandSub>
+        </div>
+        <StatusPill>
+          <Dot /> En ligne
+        </StatusPill>
+      </Brand>
 
-        <Form onSubmit={handleSubmit}>
-          <FormTitle>Connexion</FormTitle>
-          <FormText>Entrez vos identifiants pour accéder au tableau de bord.</FormText>
+      <Form onSubmit={handleSubmit}>
+        <FormTitle>Connexion</FormTitle>
+        <FormText>Entrez vos identifiants pour accéder au tableau de bord.</FormText>
 
-          {erreur && (
-            <ErrorBox role="alert">
-              <AlertCircle size={16} />
-              <span>{erreur}</span>
-            </ErrorBox>
+        {erreur && (
+          <ErrorBox role="alert">
+            <AlertCircle size={16} />
+            <span>{erreur}</span>
+          </ErrorBox>
+        )}
+
+        <Field>
+          <Label htmlFor="identifiant">Identifiant</Label>
+          <InputWrapper>
+            <InputIcon>
+              <User size={18} />
+            </InputIcon>
+            <Input
+              id="identifiant"
+              type="text"
+              value={identifiant}
+              onChange={(e) => setIdentifiant(e.target.value)}
+              placeholder="admin"
+              autoComplete="username"
+              required
+              autoFocus
+            />
+          </InputWrapper>
+        </Field>
+
+        <Field>
+          <Label htmlFor="motDePasse">Mot de passe</Label>
+          <InputWrapper>
+            <InputIcon>
+              <Lock size={18} />
+            </InputIcon>
+            <Input
+              id="motDePasse"
+              type={afficherMdp ? 'text' : 'password'}
+              value={motDePasse}
+              onChange={(e) => setMotDePasse(e.target.value)}
+              placeholder="••••••••"
+              autoComplete="current-password"
+              $withToggle
+              required
+            />
+            <Toggle
+              type="button"
+              onClick={() => setAfficherMdp((v) => !v)}
+              aria-label={afficherMdp ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+              tabIndex={-1}
+            >
+              {afficherMdp ? <EyeOff size={18} /> : <Eye size={18} />}
+            </Toggle>
+          </InputWrapper>
+        </Field>
+
+        <SubmitButton type="submit" disabled={loading}>
+          {loading ? (
+            <>
+              <Spinner size={18} />
+              Connexion...
+            </>
+          ) : (
+            'Se connecter'
           )}
+        </SubmitButton>
 
-          <Field>
-            <Label htmlFor="identifiant">Identifiant</Label>
-            <InputWrapper>
-              <InputIcon>
-                <User size={18} />
-              </InputIcon>
-              <Input
-                id="identifiant"
-                type="text"
-                value={identifiant}
-                onChange={(e) => setIdentifiant(e.target.value)}
-                placeholder="admin"
-                autoComplete="username"
-                required
-                autoFocus
-              />
-            </InputWrapper>
-          </Field>
+        <Hint>
+          Compte de test : <strong>admin</strong> / <strong>admin123</strong>
+        </Hint>
+      </Form>
+    </Card>
 
-          <Field>
-            <Label htmlFor="motDePasse">Mot de passe</Label>
-            <InputWrapper>
-              <InputIcon>
-                <Lock size={18} />
-              </InputIcon>
-              <Input
-                id="motDePasse"
-                type={afficherMdp ? 'text' : 'password'}
-                value={motDePasse}
-                onChange={(e) => setMotDePasse(e.target.value)}
-                placeholder="••••••••"
-                autoComplete="current-password"
-                $withToggle
-                required
-              />
-              <Toggle
-                type="button"
-                onClick={() => setAfficherMdp((v) => !v)}
-                aria-label={afficherMdp ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
-                tabIndex={-1}
-              >
-                {afficherMdp ? <EyeOff size={18} /> : <Eye size={18} />}
-              </Toggle>
-            </InputWrapper>
-          </Field>
-
-          <SubmitButton type="submit" disabled={loading}>
-            {loading ? (
-              <>
-                <Spinner size={18} />
-                Connexion...
-              </>
-            ) : (
-              'Se connecter'
-            )}
-          </SubmitButton>
-
-          <Hint>
-            Compte de test : <strong>admin</strong> / <strong>admin123</strong>
-          </Hint>
-        </Form>
-      </Card>
-
-      <Footer>© {new Date().getFullYear()} Shams Tour · Madagascar</Footer>
-    </Container>
-  );
-}
+    <Footer>© {new Date().getFullYear()} Shams Tour · Madagascar</Footer>
+  </Container>
+);
 
 /* ------------------------------------------------------------------ */
 /* Styles — thème rouge brique                                        */
