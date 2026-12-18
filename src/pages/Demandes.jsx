@@ -467,7 +467,7 @@ const styles = {
     fontSize: '16px'
   },
   table: { width: '100%', borderCollapse: 'collapse' },
-  thead: { backgroundColor: 'var(--bg-soft)', borderBottom: '2px solid #C0392B'},
+  thead: { backgroundColor: 'var(--bg-tetetable)', borderBottom: '2px solid #C0392B'},
   th: {
     padding: '12px',
     textAlign: 'left',
