@@ -105,7 +105,7 @@ export default function Dashboard() {
   const barres = [
     { label: 'Total demandes', valeur: stats.total, couleur: '#4b5d70', Icon: ClipboardList },
     { label: 'Nouvelles', valeur: stats.demande_recue, couleur: '#2f6fd6', Icon: Bell },
-    { label: 'À contacter', valeur: stats.a_contacter, couleur: '#E67E22', Icon: Phone },
+    { label: 'À contacter', valeur: stats.a_contacter, couleur: '#ff8801ff', Icon: Phone },
     { label: 'Confirmées', valeur: stats.confirmee, couleur: '#27AE60', Icon: CheckCircle2 },
     { label: 'Supprimées', valeur: stats.supprimee, couleur: '#fc0829ff', Icon: Trash2 }
   ];
