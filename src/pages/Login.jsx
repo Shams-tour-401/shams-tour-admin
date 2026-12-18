@@ -13,7 +13,7 @@ export default function Login() {
   const [identifiant, setIdentifiant] = useState('');
   const [motDePasse, setMotDePasse] = useState('');
   const [erreur, setErreur] = useState('');
-  const [afficherMdp, setAfficherMdp] = useState(false); // purement visuel
+  const [afficherMdp, setAfficherMdp] = useState(false);
   const { login, loading } = useAuth();
   const navigate = useNavigate();
 
@@ -124,7 +124,7 @@ export default function Login() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Styles — thème crème / rouge brique (comme l'app M3)               */
+/* Styles — thème rouge brique                                        */
 /* ------------------------------------------------------------------ */
 
 const spin = keyframes`
@@ -134,7 +134,9 @@ const spin = keyframes`
 const Container = styled.div`
   --brand: #b8321f;
   --brand-hover: #a22b1a;
+  --brand-dark: #8a2214;
   --brand-soft: #fbeae6;
+  --brand-text: #fff5f2;
   --ink: #241914;
   --text: #4a3f39;
   --muted: #8a7e76;
@@ -162,7 +164,7 @@ const Container = styled.div`
   -webkit-font-smoothing: antialiased;
   background: var(--bg);
 
-  /* grand disque chaud en arrière-plan, comme sur la carte « Nouveau » */
+  /* grand disque chaud en arrière-plan */
   &::before {
     content: '';
     position: absolute;
@@ -187,14 +189,17 @@ const Container = styled.div`
   }
 `;
 
+/* ✅ Carte avec fond rouge brique */
 const Card = styled.div`
   position: relative;
   width: 100%;
   max-width: 420px;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--brand);
+  border: 1px solid var(--brand-dark);
   border-radius: 28px;
-  box-shadow: 0 2px 4px rgba(120, 70, 40, 0.04), 0 16px 36px rgba(120, 70, 40, 0.1);
+  box-shadow:
+    0 2px 4px rgba(120, 70, 40, 0.08),
+    0 16px 36px rgba(120, 70, 40, 0.25);
   overflow: hidden;
 `;
 
@@ -203,7 +208,7 @@ const Brand = styled.div`
   align-items: center;
   gap: 14px;
   padding: 20px 24px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
 
   @media (min-width: 480px) {
     padding: 22px 32px;
@@ -219,24 +224,25 @@ const Logo = styled.div`
   flex-shrink: 0;
   font-size: 22px;
   font-weight: 700;
-  color: #fff;
-  background: var(--brand);
-  border: 3px solid var(--surface);
+  color: var(--brand);                    /* texte rouge sur fond blanc */
+  background: #fff;
+  border: 3px solid rgba(255, 255, 255, 0.5);
   border-radius: 50%;
-  box-shadow: 0 0 0 1px var(--border), 0 4px 10px rgba(184, 50, 31, 0.25);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 4px 10px rgba(0, 0, 0, 0.15);
 `;
 
+/* ✅ Textes de la marque en clair (car fond rouge) */
 const BrandName = styled.div`
   font-size: 17px;
   font-weight: 700;
   letter-spacing: 0.02em;
-  color: var(--ink);
+  color: #fff;
 `;
 
 const BrandSub = styled.div`
   margin-top: 2px;
   font-size: 13px;
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.85);
 `;
 
 const StatusPill = styled.span`
@@ -268,19 +274,21 @@ const Form = styled.form`
   }
 `;
 
+/* ✅ Titre du formulaire en clair */
 const FormTitle = styled.h2`
   margin: 0;
   font-size: 24px;
   font-weight: 800;
   letter-spacing: -0.01em;
-  color: var(--brand);
+  color: #fff;
 `;
 
+/* ✅ Texte d'intro en clair atténué */
 const FormText = styled.p`
   margin: 4px 0 24px;
   font-size: 14px;
   line-height: 1.5;
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.85);
 `;
 
 const ErrorBox = styled.div`
@@ -306,12 +314,13 @@ const Field = styled.div`
   margin-bottom: 16px;
 `;
 
+/* ✅ Label en clair */
 const Label = styled.label`
   display: block;
   margin: 0 0 6px 6px;
   font-size: 13px;
   font-weight: 700;
-  color: var(--ink);
+  color: #fff;
 `;
 
 const InputWrapper = styled.div`
@@ -333,18 +342,19 @@ const InputIcon = styled.span`
   }
 `;
 
+/* ✅ Champs INCHANGÉS : fond blanc, texte foncé */
 const Input = styled.input`
   width: 100%;
   height: 48px;
   padding: 0 ${({ $withToggle }) => ($withToggle ? '48px' : '16px')} 0 46px;
   font-family: inherit;
-  font-size: 16px; /* évite le zoom auto sur iOS */
-  color: var(--ink);
-  background: var(--surface);
+  font-size: 16px;
+  color: var(--ink);                       /* texte foncé sur fond blanc */
+  background: var(--surface);              /* fond blanc */
   border: 1px solid var(--border);
   border-radius: 999px;
   outline: none;
-  box-shadow: 0 2px 6px rgba(120, 70, 40, 0.05);
+  box-shadow: 0 2px 6px rgba(120, 70, 40, 0.08);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
   &::placeholder {
@@ -357,7 +367,7 @@ const Input = styled.input`
 
   &:focus {
     border-color: var(--brand);
-    box-shadow: 0 0 0 4px rgba(184, 50, 31, 0.14);
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.35);
   }
 
   @media (min-width: 480px) {
@@ -388,6 +398,7 @@ const Toggle = styled.button`
   }
 `;
 
+/* ✅ Bouton de soumission : fond blanc, texte rouge */
 const SubmitButton = styled.button`
   width: 100%;
   height: 50px;
@@ -399,17 +410,17 @@ const SubmitButton = styled.button`
   font-family: inherit;
   font-size: 15px;
   font-weight: 700;
-  color: #fff;
-  background: var(--brand);
+  color: var(--brand);
+  background: #fff;
   border: none;
   border-radius: 999px;
   cursor: pointer;
-  box-shadow: 0 8px 18px rgba(184, 50, 31, 0.28);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
   transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
 
   &:hover:not(:disabled) {
-    background: var(--brand-hover);
-    box-shadow: 0 10px 22px rgba(184, 50, 31, 0.38);
+    background: #fff5f2;
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.25);
   }
 
   &:active:not(:disabled) {
@@ -418,7 +429,7 @@ const SubmitButton = styled.button`
 
   &:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 4px rgba(184, 50, 31, 0.3);
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.4);
   }
 
   &:disabled {
@@ -435,18 +446,19 @@ const Spinner = styled(Loader2)`
   }
 `;
 
+/* ✅ Hint adapté : fond blanc translucide, texte rouge */
 const Hint = styled.p`
   margin: 20px 0 0;
   padding: 10px 14px;
   font-size: 12px;
   text-align: center;
-  color: var(--muted);
-  background: var(--bg);
-  border: 1px dashed #dccbb5;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px dashed rgba(255, 255, 255, 0.35);
   border-radius: 999px;
 
   strong {
-    color: var(--brand);
+    color: #fff;
     font-weight: 700;
   }
 `;
@@ -455,6 +467,6 @@ const Footer = styled.p`
   position: relative;
   margin: 0;
   font-size: 12px;
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.85);
   text-align: center;
 `;
