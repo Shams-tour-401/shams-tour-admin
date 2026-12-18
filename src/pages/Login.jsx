@@ -30,97 +30,100 @@ export default function Login() {
     }
   };
 
-return (
-  <Container>
-    <Card>
-      <Brand>
-        <Logo src="/assets/logo.webp" alt="Logo Shams Tour" />
-        <div>
-          <BrandName>SHAMS TOUR</BrandName>
-          <BrandSub>Administration</BrandSub>
-        </div>
-        <StatusPill>
-          <Dot /> En ligne
-        </StatusPill>
-      </Brand>
+  return (
+    <Container>
+      <Card>
+        <Brand>
+          <Logo src="/assets/logo.webp" alt="Logo Shams Tour" />
+          <div>
+            <BrandName>SHAMS TOUR</BrandName>
+            <BrandSub>Administration</BrandSub>
+          </div>
+          <StatusPill>
+            <Dot /> En ligne
+          </StatusPill>
+        </Brand>
 
-      <Form onSubmit={handleSubmit}>
-        <FormTitle>Connexion</FormTitle>
-        <FormText>Entrez vos identifiants pour accéder au tableau de bord.</FormText>
+        <Form onSubmit={handleSubmit}>
+          <FormTitle>Connexion</FormTitle>
+          <FormText>Entrez vos identifiants pour accéder au tableau de bord.</FormText>
 
-        {erreur && (
-          <ErrorBox role="alert">
-            <AlertCircle size={16} />
-            <span>{erreur}</span>
-          </ErrorBox>
-        )}
-
-        <Field>
-          <Label htmlFor="identifiant">Identifiant</Label>
-          <InputWrapper>
-            <InputIcon>
-              <User size={18} />
-            </InputIcon>
-            <Input
-              id="identifiant"
-              type="text"
-              value={identifiant}
-              onChange={(e) => setIdentifiant(e.target.value)}
-              placeholder="admin"
-              autoComplete="username"
-              required
-              autoFocus
-            />
-          </InputWrapper>
-        </Field>
-
-        <Field>
-          <Label htmlFor="motDePasse">Mot de passe</Label>
-          <InputWrapper>
-            <InputIcon>
-              <Lock size={18} />
-            </InputIcon>
-            <Input
-              id="motDePasse"
-              type={afficherMdp ? 'text' : 'password'}
-              value={motDePasse}
-              onChange={(e) => setMotDePasse(e.target.value)}
-              placeholder="••••••••"
-              autoComplete="current-password"
-              $withToggle
-              required
-            />
-            <Toggle
-              type="button"
-              onClick={() => setAfficherMdp((v) => !v)}
-              aria-label={afficherMdp ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
-              tabIndex={-1}
-            >
-              {afficherMdp ? <EyeOff size={18} /> : <Eye size={18} />}
-            </Toggle>
-          </InputWrapper>
-        </Field>
-
-        <SubmitButton type="submit" disabled={loading}>
-          {loading ? (
-            <>
-              <Spinner size={18} />
-              Connexion...
-            </>
-          ) : (
-            'Se connecter'
+          {erreur && (
+            <ErrorBox role="alert">
+              <AlertCircle size={16} />
+              <span>{erreur}</span>
+            </ErrorBox>
           )}
-        </SubmitButton>
 
-        <Hint>
-          Compte de test : <strong>admin</strong> / <strong>admin123</strong>
-        </Hint>
-      </Form>
-    </Card>
+          <Field>
+            <Label htmlFor="identifiant">Identifiant</Label>
+            <InputWrapper>
+              <InputIcon>
+                <User size={18} />
+              </InputIcon>
+              <Input
+                id="identifiant"
+                type="text"
+                value={identifiant}
+                onChange={(e) => setIdentifiant(e.target.value)}
+                placeholder="admin"
+                autoComplete="username"
+                required
+                autoFocus
+              />
+            </InputWrapper>
+          </Field>
 
-    <Footer>© {new Date().getFullYear()} Shams Tour · Madagascar</Footer>
-  </Container>
-);
+          <Field>
+            <Label htmlFor="motDePasse">Mot de passe</Label>
+            <InputWrapper>
+              <InputIcon>
+                <Lock size={18} />
+              </InputIcon>
+              <Input
+                id="motDePasse"
+                type={afficherMdp ? 'text' : 'password'}
+                value={motDePasse}
+                onChange={(e) => setMotDePasse(e.target.value)}
+                placeholder="••••••••"
+                autoComplete="current-password"
+                $withToggle
+                required
+              />
+              <Toggle
+                type="button"
+                onClick={() => setAfficherMdp((v) => !v)}
+                aria-label={afficherMdp ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                tabIndex={-1}
+              >
+                {afficherMdp ? <EyeOff size={18} /> : <Eye size={18} />}
+              </Toggle>
+            </InputWrapper>
+          </Field>
+
+          <SubmitWrapper>
+            <SubmitButton type="submit" disabled={loading}>
+              {loading ? (
+                <>
+                  <Spinner size={18} />
+                  Connexion...
+                </>
+              ) : (
+                'Se connecter'
+              )}
+            </SubmitButton>
+          </SubmitWrapper>
+
+          <Hint>
+            Compte de test : <strong>admin</strong> / <strong>admin123</strong>
+          </Hint>
+        </Form>
+      </Card>
+
+      <Footer>© {new Date().getFullYear()} Shams Tour · Madagascar</Footer>
+    </Container>
+  );
+}
 
 /* ------------------------------------------------------------------ */
 /* Styles — thème rouge brique                                        */
@@ -206,16 +209,17 @@ const Brand = styled.div`
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 16px 24px; 
+  padding: 20px 24px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.18);
 
   @media (min-width: 480px) {
-     padding: 18px 32px;   
+    padding: 22px 32px;
   }
 `;
 
+/* ✅ Logo image (logo.webp) — taille augmentée à 64px */
 const Logo = styled.img`
-  width: 64px;                /* ✅ augmenté (avant 48px) */
+  width: 64px;
   height: 64px;
   flex-shrink: 0;
   object-fit: contain;
@@ -226,7 +230,6 @@ const Logo = styled.img`
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 4px 10px rgba(0, 0, 0, 0.15);
 `;
 
-/*  Textes de la marque en clair  */
 const BrandName = styled.div`
   font-size: 17px;
   font-weight: 700;
@@ -269,7 +272,6 @@ const Form = styled.form`
   }
 `;
 
-/* ✅ Titre du formulaire en clair */
 const FormTitle = styled.h2`
   margin: 0;
   font-size: 24px;
@@ -278,7 +280,6 @@ const FormTitle = styled.h2`
   color: #fff;
 `;
 
-/* ✅ Texte d'intro en clair atténué */
 const FormText = styled.p`
   margin: 4px 0 24px;
   font-size: 14px;
@@ -309,7 +310,6 @@ const Field = styled.div`
   margin-bottom: 16px;
 `;
 
-/* ✅ Label en clair */
 const Label = styled.label`
   display: block;
   margin: 0 0 6px 6px;
@@ -344,8 +344,8 @@ const Input = styled.input`
   padding: 0 ${({ $withToggle }) => ($withToggle ? '48px' : '16px')} 0 46px;
   font-family: inherit;
   font-size: 16px;
-  color: var(--ink);                       /* texte foncé sur fond blanc */
-  background: var(--surface);              /* fond blanc */
+  color: var(--ink);
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 999px;
   outline: none;
@@ -393,18 +393,23 @@ const Toggle = styled.button`
   }
 `;
 
-/*  Bouton de soumission : fond blanc, texte rouge */
+/* ✅ Wrapper pour centrer le bouton à 50% */
+const SubmitWrapper = styled.div`
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+`;
+
+/* ✅ Bouton "Se connecter" : moitié de sa taille (50% de largeur) */
 const SubmitButton = styled.button`
   width: 50%;
   height: 50px;
-  margin: 8px auto 0;  
-  margin-top: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--brand);
   background: #fff;
@@ -432,6 +437,12 @@ const SubmitButton = styled.button`
     opacity: 0.7;
     cursor: not-allowed;
   }
+
+  @media (max-width: 360px) {
+    width: 60%;
+    height: 44px;
+    font-size: 13px;
+  }
 `;
 
 const Spinner = styled(Loader2)`
@@ -442,7 +453,6 @@ const Spinner = styled(Loader2)`
   }
 `;
 
-/*  Hint adapté : fond blanc translucide, texte rouge */
 const Hint = styled.p`
   margin: 20px 0 0;
   padding: 10px 14px;
