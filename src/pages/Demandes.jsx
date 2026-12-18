@@ -416,7 +416,7 @@ const styles = {
   },
   select: {
     padding: '8px 12px',
-    border: '3px solid #FFA500',
+    border: '3px solid #111812',
     borderRadius: '14px',
     fontSize: '14px',
     outline: 'none',
@@ -426,7 +426,7 @@ const styles = {
   },
   dateInput: {
     padding: '8px 12px',
-    border: '3px solid #00FF00',
+    border: '3px solid #9B111E',
     borderRadius: '14px',
     fontSize: '14px',
     outline: 'none',
