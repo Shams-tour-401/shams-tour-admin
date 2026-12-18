@@ -472,8 +472,8 @@ const styles = {
     padding: '12px',
     textAlign: 'left',
     fontSize: '12px',
-    color: 'var(--text-muted)',
-    fontWeight: '600',
+  color: 'var(--text-on-table-header)',   
+  fontWeight: '700',
     textTransform: 'uppercase',
     borderBottom: '2px solid var(--border)'
   },
