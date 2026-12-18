@@ -4,10 +4,11 @@ import { NavLink } from 'react-router-dom';
 import styled, { keyframes } from 'styled-components';
 import {
   LayoutDashboard, ClipboardList, Target, Map, Banknote,
-  Users, MapPin, MapPinned, UserCog, Bus, X, Settings, Power 
+  Users, MapPin, MapPinned, UserCog, Bus, X, Settings, Power
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-//  Keyframes externalisées (déclarées une seule fois)
+
+/* ✅ Keyframes externalisées */
 const fadeIn = keyframes`
   from { opacity: 0; }
   to   { opacity: 1; }
@@ -25,8 +26,8 @@ const spinDashed = keyframes`
 export default function Sidebar({ closeMenu }) {
   const { user, logout } = useAuth();
   const estAdmin = user?.role === 'administrateur';
-  
-  //  MODALE DE DÉCONNEXION
+
+  // MODALE DE DÉCONNEXION
   const [modalDeconnexion, setModalDeconnexion] = useState(false);
 
   const menuItems = [
@@ -40,7 +41,7 @@ export default function Sidebar({ closeMenu }) {
     { path: '/lieux',        label: 'Lieux',           Icon: MapPinned,       adminSeul: false },
     { path: '/utilisateurs', label: 'Utilisateurs',    Icon: UserCog,         adminSeul: true  },
     { path: '/trajets',      label: 'Trajets',         Icon: Bus,             adminSeul: false },
-    { path: '/compte',       label: 'Mon compte',      Icon: Settings,        adminSeul: false  }, 
+    { path: '/compte',       label: 'Mon compte',      Icon: Settings,        adminSeul: false },
   ];
 
   const menuFiltre = estAdmin ? menuItems : menuItems.filter(i => !i.adminSeul);
@@ -49,7 +50,6 @@ export default function Sidebar({ closeMenu }) {
     .split(' ').filter(Boolean).slice(0, 2)
     .map(m => m[0].toUpperCase()).join('');
 
-  //  GESTION DE LA CONFIRMATION
   const confirmerDeconnexion = () => {
     setModalDeconnexion(false);
     logout();
@@ -58,16 +58,17 @@ export default function Sidebar({ closeMenu }) {
   return (
     <>
       <Aside>
-<Brand>
-  <Logo src="/assets/logo.webp" alt="Logo Shams Tour" />
-  <div>
-    <BrandName>SHAMS TOUR</BrandName>
-    <BrandSub>Administration</BrandSub>
-  </div>
-  <CloseButtonMobile type="button" onClick={closeMenu} aria-label="Fermer le menu">
-    <X size={20} />
-  </CloseButtonMobile>
-</Brand>
+        <Brand>
+          <Logo src="/assets/logo.webp" alt="Logo Shams Tour" />
+          <div>
+            <BrandName>SHAMS TOUR</BrandName>
+            <BrandSub>Administration</BrandSub>
+          </div>
+          <CloseButtonMobile type="button" onClick={closeMenu} aria-label="Fermer le menu">
+            <X size={20} />
+          </CloseButtonMobile>
+        </Brand>
+
         <Nav aria-label="Navigation principale">
           {menuFiltre.map(({ path, label, Icon }) => (
             <NavItem key={path} to={path} onClick={closeMenu}>
@@ -77,46 +78,52 @@ export default function Sidebar({ closeMenu }) {
           ))}
         </Nav>
 
-<Footer>
-  <PowerButton
-    type="button"
-    onClick={() => setModalDeconnexion(true)}
-    title="Déconnexion"
-    aria-label="Déconnexion"
-  >
-    <PowerIcon size={18} strokeWidth={2.5} />
-  </PowerButton>
-</Footer>
+        <Footer>
+          <UserBox>
+            <Avatar>{initiales}</Avatar>
+            <UserText>
+              <UserName>{user?.nom_complet}</UserName>
+            </UserText>
+          </UserBox>
+          <PowerButton
+            type="button"
+            onClick={() => setModalDeconnexion(true)}
+            title="Déconnexion"
+            aria-label="Déconnexion"
+          >
+            <Power size={18} strokeWidth={2.5} />
+          </PowerButton>
+        </Footer>
       </Aside>
 
-      {/*  MODALE DE CONFIRMATION */}
-{modalDeconnexion && (
-  <ModalOverlay onClick={() => setModalDeconnexion(false)}>
-    <ModalBox onClick={(e) => e.stopPropagation()}>
-      <ModalContent>
-        <ModalIconWrap>
-          <PowerIcon size={28} strokeWidth={2.5} />
-        </ModalIconWrap>
+      {/* MODALE DE CONFIRMATION */}
+      {modalDeconnexion && (
+        <ModalOverlay onClick={() => setModalDeconnexion(false)}>
+          <ModalBox onClick={(e) => e.stopPropagation()}>
+            <ModalContent>
+              <ModalIconWrap>
+                <Power size={28} strokeWidth={2.5} />
+              </ModalIconWrap>
 
-        <ModalTitle>Déconnexion</ModalTitle>
-        <ModalMessage>
-          Vous êtes sur le point de quitter votre session.
-          <br />
-          Voulez-vous continuer ?
-        </ModalMessage>
+              <ModalTitle>Déconnexion</ModalTitle>
+              <ModalMessage>
+                Vous êtes sur le point de quitter votre session.
+                <br />
+                Voulez-vous continuer ?
+              </ModalMessage>
 
-        <ModalActions>
-          <BtnSecondary onClick={() => setModalDeconnexion(false)}>
-            Rester connecté
-          </BtnSecondary>
-          <BtnDanger onClick={confirmerDeconnexion}>
-            Se déconnecter
-          </BtnDanger>
-        </ModalActions>
-      </ModalContent>
-    </ModalBox>
-  </ModalOverlay>
-)}
+              <ModalActions>
+                <BtnSecondary onClick={() => setModalDeconnexion(false)}>
+                  Rester connecté
+                </BtnSecondary>
+                <BtnDanger onClick={confirmerDeconnexion}>
+                  Se déconnecter
+                </BtnDanger>
+              </ModalActions>
+            </ModalContent>
+          </ModalBox>
+        </ModalOverlay>
+      )}
     </>
   );
 }
@@ -163,7 +170,8 @@ const Logo = styled.img`
 `;
 
 const BrandName = styled.div`
-  font-size: 15px; font-weight: 700;
+  font-size: 15px;
+  font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--side-text);
 `;
@@ -198,11 +206,12 @@ const CloseButtonMobile = styled.button`
 
 const Nav = styled.nav`
   flex: 1;
-  display: flex; flex-direction: column;
+  display: flex;
+  flex-direction: column;
   gap: 2px;
   padding: 12px;
   overflow-y: auto;
-  
+
   &::-webkit-scrollbar { width: 6px; }
   &::-webkit-scrollbar-track { background: transparent; }
   &::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.25); border-radius: 3px; }
@@ -210,9 +219,12 @@ const Nav = styled.nav`
 `;
 
 const NavItem = styled(NavLink)`
-  display: flex; align-items: center; gap: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   padding: 10px 12px;
-  font-size: 14px; font-weight: 500;
+  font-size: 14px;
+  font-weight: 500;
   color: var(--side-text-soft);
   text-decoration: none;
   border-radius: 10px;
@@ -222,108 +234,16 @@ const NavItem = styled(NavLink)`
 
   &:hover { background: var(--side-hover); color: var(--side-text); svg { color: var(--side-text); } }
 
-&.active {
-  color: var(--side-text);
-  font-weight: 700;
-  background: var(--side-active);
-  border: 2px solid #fff;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.15);
-  svg { color: var(--side-text); }
-}
+  &.active {
+    color: var(--side-text);
+    font-weight: 700;
+    background: var(--side-active);
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.15);
+    svg { color: var(--side-text); }
+  }
 
   &:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(255,255,255,.45); }
-`;
-
-const Footer = styled.div`
-  padding: 14px 12px 16px;
-  border-top: 1px solid var(--side-line);
-  background: rgba(0, 0, 0, 0.18);
-  flex-shrink: 0;
-`;
-
-const UserBox = styled.div`
-  display: flex; align-items: center; gap: 10px;
-  padding: 0 4px; margin-bottom: 12px;
-`;
-
-const Avatar = styled.div`
-  width: 36px; height: 36px;
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
-  font-size: 13px; font-weight: 700;
-  color: var(--side-bg);
-  background: #fff;
-  border: 2px solid var(--side-line);
-  border-radius: 50%;
-`;
-
-const UserText = styled.div`min-width: 0;`;
-
-const UserName = styled.div`
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font-size: 13px; font-weight: 600; color: var(--side-text);
-`;
-
-/* ---------------------- Styles de la modale ---------------------- */
-
-const ModalOverlay = styled.div`
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
-  padding: 20px;
-  animation: ${fadeIn} 0.2s ease-out;
-`;
-
-const ModalBox = styled.div`
-  background: var(--bg-surface);
-  border-radius: 20px;
-  width: 100%;
-  max-width: 400px;
-  box-shadow:
-    0 20px 60px rgba(0, 0, 0, 0.35),
-    0 0 0 1px rgba(255, 255, 255, 0.05);
-  animation: ${slideUp} 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  overflow: hidden;
-`;
-
-
-const ModalTitle = styled.h3`
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--text-primary);
-`;
-
-
-
-
-
-
-
-const BtnSecondary = styled.button`
-  padding: 10px 18px;
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-
-  &:hover {
-    background: var(--bg-soft);
-  }
 `;
 
 /* ---------- Footer avec bouton power ---------- */
@@ -375,7 +295,6 @@ const UserName = styled.div`
   color: var(--side-text);
 `;
 
-/* ✅ Bouton power circulaire */
 const PowerButton = styled.button`
   display: inline-flex;
   align-items: center;
@@ -409,8 +328,6 @@ const PowerButton = styled.button`
   }
 `;
 
-const PowerIcon = styled(Power)``;
-
 /* ---------- Modale moderne ---------- */
 const ModalOverlay = styled.div`
   position: fixed;
@@ -423,12 +340,7 @@ const ModalOverlay = styled.div`
   justify-content: center;
   z-index: 9999;
   padding: 20px;
-  animation: fadeIn 0.2s ease-out;
-
-  @keyframes fadeIn {
-    from { opacity: 0; }
-    to   { opacity: 1; }
-  }
+  animation: ${fadeIn} 0.2s ease-out;
 `;
 
 const ModalBox = styled.div`
@@ -439,13 +351,8 @@ const ModalBox = styled.div`
   box-shadow:
     0 20px 60px rgba(0, 0, 0, 0.35),
     0 0 0 1px rgba(255, 255, 255, 0.05);
-  animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: ${slideUp} 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
-
-  @keyframes slideUp {
-    from { opacity: 0; transform: translateY(12px) scale(0.98); }
-    to   { opacity: 1; transform: translateY(0) scale(1); }
-  }
 `;
 
 const ModalContent = styled.div`
@@ -557,25 +464,5 @@ const BtnDanger = styled.button`
   &:focus-visible {
     outline: none;
     box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.4);
-  }
-`;
-
-const BtnDanger = styled.button`
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 18px;
-  background: var(--accent);
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-
-  &:hover {
-    background: var(--accent-hover);
   }
 `;
