@@ -407,7 +407,7 @@ const styles = {
     flex: 1,
     minWidth: '200px',
     padding: '8px 12px',
-    border: '1px solid #0000FF',
+    border: '3px solid #0000FF',
     borderRadius: '4px',
     fontSize: '14px',
     outline: 'none',
@@ -416,7 +416,7 @@ const styles = {
   },
   select: {
     padding: '8px 12px',
-    border: '1px solid #FFA500',
+    border: '3px solid #FFA500',
     borderRadius: '14px',
     fontSize: '14px',
     outline: 'none',
@@ -426,7 +426,7 @@ const styles = {
   },
   dateInput: {
     padding: '8px 12px',
-    border: '1px solid #00FF00',
+    border: '3px solid #00FF00',
     borderRadius: '14px',
     fontSize: '14px',
     outline: 'none',
@@ -467,12 +467,12 @@ const styles = {
     fontSize: '16px'
   },
   table: { width: '100%', borderCollapse: 'collapse' },
-  thead: { backgroundColor: 'var(--bg-soft)' },
+  thead: { backgroundColor: 'var(--bg-soft)', borderBottom: '2px solid #C0392B'},
   th: {
     padding: '12px',
     textAlign: 'left',
     fontSize: '12px',
-    color: 'var(--text-muted)',
+    color: '#a021216b',
     fontWeight: '600',
     textTransform: 'uppercase',
     borderBottom: '2px solid var(--border)'
@@ -508,7 +508,7 @@ const styles = {
     color: '#16a34a',
     backgroundColor: 'rgba(22, 163, 74, 0.1)'
   },
-  // ✅ Styles bouton supprimer
+  //  Styles bouton supprimer
   btnSupprimerIcone: {
     display: 'inline-flex',
     alignItems: 'center',
