@@ -100,7 +100,6 @@ html, body, #root {
   .sidebar-wrapper {
     transform: translateX(0) !important;
   }
-  /* ❌ PLUS DE margin-left: 250px ICI, C'EST LE FLEXBOX QUI GÈRE */
 }
 
 
@@ -118,6 +117,7 @@ html, body, #root {
   --text-muted: #776668;
   --border: #EADCDC;
   --bg-tetetable: #ca4531ff;
+  --text-on-table-header: #ffffff; 
   --shadow: rgba(60, 10, 15, 0.06);
 
 
@@ -146,6 +146,7 @@ body[data-theme="sombre"] {
   --text-primary: #F7F2F2;
   --text-secondary: #D2C6C7;
   --text-muted: #A89A9B;
+  --text-on-table-header: #A89A9B; 
   --border: #3D2B2E;
   --bg-tetetable: #2A1D1F;
   --shadow: rgba(0, 0, 0, 0.4);
