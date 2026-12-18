@@ -472,7 +472,7 @@ const styles = {
     padding: '12px',
     textAlign: 'left',
     fontSize: '12px',
-    color: '#a021216b',
+    color: 'var(--text-muted)',
     fontWeight: '600',
     textTransform: 'uppercase',
     borderBottom: '2px solid var(--border)'
@@ -549,7 +549,7 @@ const styles = {
     cursor: 'help'
   },
 
-  // ✅ Styles modal
+  //  Styles modal
   modalOverlay: {
     position: 'fixed',
     inset: 0,
