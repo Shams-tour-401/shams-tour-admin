@@ -36,8 +36,7 @@ export default function Login() {
         <Brand>
           <Logo src="/assets/logo.webp" alt="Logo Shams Tour" />
           <div>
-            <BrandName>AUTHENTIFICATION</BrandName>
-            <BrandSub>Administration</BrandSub>
+            <BrandName>Shams Tour</BrandName>
           </div>
           <StatusPill>
             <Dot /> En ligne
@@ -45,7 +44,7 @@ export default function Login() {
         </Brand>
 
         <Form onSubmit={handleSubmit}>
-          <FormTitle>Shams TOUR</FormTitle>
+          <FormTitle>          AUTHENTIFICATION</FormTitle>
           <FormText>Entrez vos identifiants pour accéder au tableau de bord.</FormText>
 
           {erreur && (
