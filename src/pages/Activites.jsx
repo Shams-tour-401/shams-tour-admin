@@ -214,7 +214,7 @@ export default function Activites() {
                   <td style={styles.td}>{a.lieu_nom}</td>
                   <td style={styles.td}>{Math.floor(a.duree_min / 60)}h{a.duree_min % 60 > 0 ? String(a.duree_min % 60).padStart(2, '0') : ''}</td>
                   <td style={styles.td}>{a.age_min} ans</td>
-                  <td style={styles.td}>Minimum 1 personne</td>
+                  <td style={styles.td}>Min 1 pers</td>
                   <td style={styles.td}>
   {a.prix_minimal ? `${Number(a.prix_minimal).toLocaleString('fr-FR')} Ar` : 'Néant'}  {/*  NOUVELLE CELLULE */}
 </td>
