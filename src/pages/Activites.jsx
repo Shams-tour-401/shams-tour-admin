@@ -214,7 +214,7 @@ export default function Activites() {
                   <td style={styles.td}>{a.lieu_nom}</td>
                   <td style={styles.td}>{Math.floor(a.duree_min / 60)}h{a.duree_min % 60 > 0 ? String(a.duree_min % 60).padStart(2, '0') : ''}</td>
                   <td style={styles.td}>{a.age_min} ans</td>
-                  <td style={styles.td}>{a.effectif_min} - {a.effectif_max}</td>
+                  <td style={styles.td}>Minimum 1 personne</td>
                   <td style={styles.td}>
   {a.prix_minimal ? `${Number(a.prix_minimal).toLocaleString('fr-FR')} Ar` : 'Néant'}  {/*  NOUVELLE CELLULE */}
 </td>
@@ -356,8 +356,6 @@ function ModalActivite({ activite, lieux, onSave, onClose }) {
     creneaux: activite?.creneaux || '08:00',
     age_min: activite?.age_min || 0,
     age_max: activite?.age_max || '',
-    effectif_min: activite?.effectif_min || 1,
-    effectif_max: activite?.effectif_max || 12,
     dependance_meteo: activite?.dependance_meteo || 0,
     inclus: activite?.inclus || '',
     non_inclus: activite?.non_inclus || '',
@@ -416,14 +414,7 @@ const handleSubmit = (e) => {
               <label style={styles.label}>Âge minimum</label>
               <input type="number" name="age_min" value={form.age_min} onChange={handleChange} style={styles.input} />
             </div>
-            <div style={styles.field}>
-              <label style={styles.label}>Effectif min</label>
-              <input type="number" name="effectif_min" value={form.effectif_min} onChange={handleChange} style={styles.input} />
-            </div>
-            <div style={styles.field}>
-              <label style={styles.label}>Effectif max</label>
-              <input type="number" name="effectif_max" value={form.effectif_max} onChange={handleChange} style={styles.input} />
-            </div>
+
 
             {/*  NOUVEAU CHAMP PRIX MINIMAL */}
 <div style={styles.field}>
